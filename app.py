@@ -7,7 +7,7 @@ import sqlite3, os, re, secrets
 BASE = Path(__file__).resolve().parent
 DB_PATH = BASE / 'data' / 'openpay_test.db'
 UPLOAD_DIR = BASE / 'static' / 'uploads' / 'avatars'
-SUPPORT_UPLOAD_DIR = BASE / 'static' / 'uploads' / 'support'
+SUPPORT_UPLOAD_DIR = BASE / 'data' / 'support_uploads'
 app = Flask(__name__, static_folder='static', template_folder='.')
 app.secret_key = os.environ.get('OPENPAY_SECRET_KEY', 'CHANGE-THIS-SECRET-BEFORE-DEPLOYMENT')
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax', MAX_CONTENT_LENGTH=3 * 1024 * 1024)
@@ -128,7 +128,7 @@ def save_support_attachment(upload):
     SUPPORT_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     filename = f'{secrets.token_hex(16)}{extension}'
     upload.save(SUPPORT_UPLOAD_DIR / filename)
-    return f'/static/uploads/support/{filename}', original_name[:180]
+    return f'/support/attachments/{filename}', original_name[:180'
 
 
 def add_support_event(conn, ticket_id, actor_id, event_type, details=''):
@@ -147,6 +147,27 @@ def support_messages_for(ticket_id, include_internal=False):
     sql += ' ORDER BY m.id ASC'
     with db() as conn:
         return [dict(row) for row in conn.execute(sql, (ticket_id,)).fetchall()]
+
+
+@app.get('/support/attachments/<path:filename>')
+def support_attachment(filename):
+    user = current_user()
+    if not user:
+        return ('Требуется авторизация.', 401)
+    safe_name = secure_filename(filename)
+    if safe_name != filename:
+        return ('Not found', 404)
+    attachment_path = f'/support/attachments/{safe_name}'
+    with db() as conn:
+        row = conn.execute("""SELECT t.user_id,m.is_internal,m.attachment_name
+            FROM support_messages m JOIN support_tickets t ON t.id=m.ticket_id
+            WHERE m.attachment_path=? LIMIT 1""", (attachment_path,)).fetchone()
+    if not row:
+        return ('Not found', 404)
+    if not is_admin_user(user) and (row['user_id'] != user['id'] or row['is_internal']):
+        return ('Доступ запрещён.', 403)
+    return send_from_directory(SUPPORT_UPLOAD_DIR, safe_name, as_attachment=True,
+                               download_name=row['attachment_name'] or safe_name)
 
 
 @app.get('/admin/support')
