@@ -617,8 +617,11 @@ def account_page():
             p.public_id AS order_number,p.status AS payment_status
             FROM transactions t LEFT JOIN payment_orders p ON p.id=t.payment_order_id
             WHERE t.user_id=? ORDER BY t.id DESC LIMIT 50''', (user['id'],)).fetchall()]
+        orders = [dict(row) for row in conn.execute('''SELECT id,public_id,order_type,description,amount,currency,status,
+            created_at,updated_at,completed_at FROM payment_orders
+            WHERE user_id=? ORDER BY id DESC LIMIT 50''', (user['id'],)).fetchall()]
         notifications = [dict(row) for row in conn.execute('SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 50', (user['id'],)).fetchall()]
-    return render_template('account.html', user=user, cards=cards, transactions=transactions, notifications=notifications, is_admin=is_admin_user(user))
+    return render_template('account.html', user=user, cards=cards, transactions=transactions, orders=orders, notifications=notifications, is_admin=is_admin_user(user))
 
 @app.get('/card-order')
 def card_order_page():
