@@ -167,7 +167,7 @@ def admin_user_detail(user_id):
             FROM notifications WHERE user_id=? ORDER BY id DESC""", (user_id,)).fetchall()]
         tickets = [dict(item) for item in conn.execute("""SELECT id,public_id,subject,category,priority,status,
             assigned_to,created_at,updated_at,resolved_at FROM support_tickets
-            WHERE user_id=? ORDER BY updated_at DESC LIMIT 100""", (user_id,)).fetchall()]
+            WHERE user_id=? ORDER BY updated_at DESC""", (user_id,)).fetchall()]
         messages = [dict(item) for item in conn.execute("""SELECT m.id,m.ticket_id,m.sender_user_id,m.is_internal,
             m.body,m.attachment_name,m.created_at,t.public_id,t.subject,u.username AS sender_name
             FROM support_messages m JOIN support_tickets t ON t.id=m.ticket_id
