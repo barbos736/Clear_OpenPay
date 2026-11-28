@@ -351,7 +351,7 @@ def admin_support_manage_ticket(ticket_id):
             add_support_event(conn, ticket_id, user['id'], 'priority_changed', f"{old['priority']} → {priority}")
         if old['assigned_to'] != assigned_to:
             add_support_event(conn, ticket_id, user['id'], 'assigned', f'Ответственный ID: {assigned_to or "не назначен"}')
-remove duplicate solved notification    return jsonify({'ok': True})
+        return jsonify({'ok': True})
 
 
 @app.get('/')
