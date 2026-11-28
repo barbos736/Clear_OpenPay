@@ -86,6 +86,115 @@ def support_attachment(filename):
                                download_name=row['attachment_name'] or safe_name)
 
 
+@app.get('/admin/users')
+def admin_users_page():
+    user = current_user()
+    if not user:
+        return redirect('/auth?next=%2Fadmin%2Fusers')
+    if not is_admin_user(user):
+        return ('<h1>Доступ запрещён</h1><p>Адрес этого аккаунта не включён в OPENPAY_ADMIN_EMAILS.</p>', 403)
+    return render_template('admin_users.html', user=user)
+
+
+@app.get('/api/admin/users/summary')
+def admin_users_summary():
+    user = current_user()
+    if not user or not is_admin_user(user):
+        return jsonify({'error': 'Недостаточно прав.'}), 403
+    with db() as conn:
+        stats = conn.execute("""SELECT
+            (SELECT COUNT(*) FROM users) AS users_total,
+            (SELECT COUNT(*) FROM users WHERE created_at >= datetime('now','-7 days')) AS users_new_week,
+            (SELECT COUNT(*) FROM cards) AS cards_total,
+            (SELECT COUNT(*) FROM transactions) AS transactions_total,
+            (SELECT COALESCE(SUM(balance_usd),0) FROM users) AS balance_usd,
+            (SELECT COALESCE(SUM(balance_eur),0) FROM users) AS balance_eur,
+            (SELECT COUNT(*) FROM users u WHERE EXISTS
+                (SELECT 1 FROM transactions t WHERE t.user_id=u.id AND t.created_at >= datetime('now','-30 days'))) AS active_month""").fetchone()
+    return jsonify(dict(stats))
+
+
+@app.get('/api/admin/users')
+def admin_users_list():
+    user = current_user()
+    if not user or not is_admin_user(user):
+        return jsonify({'error': 'Недостаточно прав.'}), 403
+    search = (request.args.get('q') or '').strip()[:120]
+    sort = request.args.get('sort', 'newest')
+    order = 'u.created_at ASC,u.id ASC' if sort == 'oldest' else 'u.created_at DESC,u.id DESC'
+    sql = f"""SELECT u.id,u.email,u.username,u.balance_usd,u.balance_eur,u.avatar_path,u.created_at,
+        (SELECT COUNT(*) FROM cards c WHERE c.user_id=u.id) AS cards_count,
+        (SELECT COUNT(*) FROM transactions t WHERE t.user_id=u.id) AS transactions_count,
+        (SELECT COUNT(*) FROM support_tickets st WHERE st.user_id=u.id) AS tickets_count,
+        (SELECT MAX(t.created_at) FROM transactions t WHERE t.user_id=u.id) AS last_activity
+        FROM users u WHERE 1=1"""
+    params = []
+    if search:
+        sql += " AND (CAST(u.id AS TEXT)=? OR u.email LIKE ? OR u.username LIKE ?)"
+        like = f'%{search}%'
+        params.extend([search, like, like])
+    sql += f" ORDER BY {order} LIMIT 300"
+    with db() as conn:
+        rows = [dict(row) for row in conn.execute(sql, params).fetchall()]
+    return jsonify({'users': rows, 'count': len(rows), 'limit': 300})
+
+
+@app.get('/api/admin/users/<int:user_id>')
+def admin_user_detail(user_id):
+    admin = current_user()
+    if not admin or not is_admin_user(admin):
+        return jsonify({'error': 'Недостаточно прав.'}), 403
+    with db() as conn:
+        row = conn.execute("""SELECT id,email,username,balance_usd,balance_eur,avatar_path,created_at
+            FROM users WHERE id=?""", (user_id,)).fetchone()
+        if not row:
+            return jsonify({'error': 'Пользователь не найден.'}), 404
+        customer = dict(row)
+        cards = [dict(item) for item in conn.execute("""SELECT id,user_id,card_name,masked_number,status,
+            balance_usd,balance_eur,created_at FROM cards WHERE user_id=? ORDER BY id DESC""",
+            (user_id,)).fetchall()]
+        transactions = [dict(item) for item in conn.execute("""SELECT id,user_id,kind,description,amount,
+            currency,status,card_id,created_at FROM transactions WHERE user_id=? ORDER BY id DESC LIMIT 200""",
+            (user_id,)).fetchall()]
+        notifications = [dict(item) for item in conn.execute("""SELECT id,title,body,is_read,created_at
+            FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 100""", (user_id,)).fetchall()]
+        tickets = [dict(item) for item in conn.execute("""SELECT id,public_id,subject,category,priority,status,
+            assigned_to,created_at,updated_at,resolved_at FROM support_tickets
+            WHERE user_id=? ORDER BY updated_at DESC LIMIT 100""", (user_id,)).fetchall()]
+        messages = [dict(item) for item in conn.execute("""SELECT m.id,m.ticket_id,m.sender_user_id,m.is_internal,
+            m.body,m.attachment_name,m.created_at,t.public_id,t.subject,u.username AS sender_name
+            FROM support_messages m JOIN support_tickets t ON t.id=m.ticket_id
+            JOIN users u ON u.id=m.sender_user_id WHERE t.user_id=? ORDER BY m.id DESC LIMIT 200""",
+            (user_id,)).fetchall()]
+        events = [dict(item) for item in conn.execute("""SELECT e.id,e.ticket_id,e.event_type,e.details,e.created_at,
+            t.public_id,t.subject,u.username AS actor_name FROM support_events e
+            JOIN support_tickets t ON t.id=e.ticket_id JOIN users u ON u.id=e.actor_user_id
+            WHERE t.user_id=? ORDER BY e.id DESC LIMIT 200""", (user_id,)).fetchall()]
+    history = []
+    for item in transactions:
+        history.append({'type': 'transaction', 'created_at': item['created_at'],
+                        'title': item['description'], 'details': f"{item['kind']} · {item['amount']} {item['currency']} · {item['status']}"})
+    for item in notifications:
+        history.append({'type': 'notification', 'created_at': item['created_at'],
+                        'title': item['title'], 'details': item['body']})
+    for item in tickets:
+        history.append({'type': 'ticket', 'created_at': item['created_at'],
+                        'title': f"{item['public_id'] or ('OP-'+str(item['id']))} · {item['subject']}",
+                        'details': f"{item['category']} · {item['status']} · приоритет: {item['priority']}"})
+    for item in messages:
+        history.append({'type': 'message', 'created_at': item['created_at'],
+                        'title': f"{item['public_id'] or ('OP-'+str(item['ticket_id']))} · {item['sender_name']}",
+                        'details': ('Внутренняя заметка: ' if item['is_internal'] else '') + (item['body'] or item['attachment_name'] or 'Сообщение без текста')})
+    for item in events:
+        history.append({'type': 'support_event', 'created_at': item['created_at'],
+                        'title': f"{item['public_id'] or ('OP-'+str(item['ticket_id']))} · {item['actor_name']}",
+                        'details': item['details'] or item['event_type']})
+    history.sort(key=lambda item: item['created_at'] or '', reverse=True)
+    return jsonify({'user': customer, 'cards': cards, 'transactions': transactions,
+                    'notifications': notifications, 'tickets': tickets,
+                    'messages': messages, 'events': events, 'history': history[:500]})
+
+
 @app.get('/admin/support')
 def admin_support_page():
     user = current_user()
