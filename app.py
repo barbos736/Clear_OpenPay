@@ -405,16 +405,18 @@ def admin_support_meta():
     user = current_user()
     if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
+    emails = sorted(configured_admin_emails())
+    conditions = ['u.id IN (SELECT user_id FROM admin_accounts WHERE is_active=1)']
+    params = []
+    if emails:
+        conditions.append('lower(u.email) IN (' + ','.join('?' for _ in emails) + ')')
+        params.extend(emails)
     with db() as conn:
-        admins = [dict(row) for row in conn.execute('''SELECT u.id,u.username,u.email FROM users u
-            WHERE lower(u.email) IN (SELECT lower(value) FROM json_each(?))
-               OR u.id IN (SELECT user_id FROM admin_accounts WHERE is_active=1)
-            ORDER BY u.username''',
-            ('[' + ','.join('"' + x.replace('"', '') + '"' for x in configured_admin_emails()) + ']')).fetchall()]
+        admins = [dict(row) for row in conn.execute(
+            'SELECT u.id,u.username,u.email FROM users u WHERE ' + ' OR '.join(conditions) + ' ORDER BY u.username',
+            params).fetchall()]
     return jsonify({'admins': admins, 'current_admin_id': user['id']})
 
-
-@app.get('/api/admin/support/tickets')
 def admin_support_ticket_list():
     user = current_user()
     if not user or not has_admin_permission(user, 'support'):
