@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Оформление карты - OpenPay</title><link rel="icon" type="image/png" href="/assets/mini_logo.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 18px;font-family:Inter,sans-serif;background:radial-gradient(circle at 15% 10%,#e7ddff,transparent 38%),radial-gradient(circle at 90% 80%,#dbeaff,transparent 38%),#f8f9fc;color:#0A2540}.wrap{max-width:720px;margin:5vh auto;background:#fff;border:1px solid #edf0f6;border-radius:26px;padding:32px;box-shadow:0 20px 60px #1b2c5518}.brand{font-size:22px;font-weight:800;color:#6D28D9}.muted{color:#667085;line-height:1.6}.card-preview{display:flex;align-items:center;justify-content:center;background:#f5f7fc;border-radius:20px;padding:20px;margin:24px 0}.card-preview img{display:block;width:min(100%,440px);height:auto;object-fit:contain}.btn{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:99px;padding:14px 22px;background:linear-gradient(120deg,#6D28D9,#0066FF);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}.btn:disabled{opacity:.6;cursor:wait}.secondary{background:#eef0f7;color:#344054}.actions{display:flex;gap:12px;flex-wrap:wrap}.status{min-height:22px;margin-top:14px;color:#b42318;font-size:14px}.price-line{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border:1px solid #e8eaf2;border-radius:14px;font-size:15px}.price-line strong{font-size:24px;color:#5725bd}@media(max-width:560px){.wrap{padding:22px}.actions>*{width:100%}}</style>
+<style id="openpay-unified-violet-hover">
+/* Единая фиолетовая подсветка пунктов меню во всех шапках OpenPay */
+header .nav-links > a:hover,
+header .nav-links > a:focus-visible,
+header .nav-links > div > a:hover,
+header .nav-links > div > a:focus-visible,
+header .nav-links .about-dropdown-menu a:hover,
+header .nav-links .about-dropdown-menu a:focus-visible,
+header .nav-links .foreign-nav-trigger:hover,
+header .nav-links .foreign-nav-trigger:focus-visible,
+header .nav-links .foreign-nav-menu a:hover,
+header .nav-links .foreign-nav-menu a:focus-visible,
+header .nav-links .foreign-nav-item:hover,
+header .nav-links .foreign-nav-item:focus-visible,
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-item.has-submenu:hover,
+header .nav-links .foreign-nav-item.has-submenu:focus-within,
+header .nav-links .foreign-nav-item.has-submenu:hover .foreign-nav-parent-link,
+header .nav-links .foreign-nav-item.has-submenu:focus-within .foreign-nav-parent-link {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .075) !important;
+}
+</style>
+
+</head><body><main class="wrap"><div class="brand">OpenPay</div><h1>Выпуск виртуальной карты</h1><p class="muted">Стоимость выпуска карты - 490 ₽. Сейчас оформление работает в тестовом режиме: реальная банковская карта не выпускается, а оплата не производится. После подтверждения карта появится в личном кабинете.</p><div class="card-preview"><img src="/assets/Карта подписок сервиса OpenPay.png" alt="Виртуальная карта OpenPay"></div><div class="price-line"><span>Стоимость выпуска</span><strong>490 ₽</strong></div><p><strong>Аккаунт:</strong> {{ user.email }}</p><div class="actions"><button class="btn" id="issueCard">Подтвердить выпуск карты</button><a class="btn secondary" href="/account">Вернуться в личный кабинет</a></div><p class="status" id="status" role="status" aria-live="polite"></p></main><script>document.getElementById('issueCard').addEventListener('click',async()=>{const b=document.getElementById('issueCard'),s=document.getElementById('status');b.disabled=true;b.textContent='Выпускаем…';s.textContent='';try{const r=await fetch('/api/cards/issue',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось выпустить карту');location.href=d.redirect||'/account'}catch(e){s.textContent=e.message;b.disabled=false;b.textContent='Подтвердить выпуск карты'}});</script></body></html>

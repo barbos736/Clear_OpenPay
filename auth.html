@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход и регистрация - OpenPay</title><link rel="icon" type="image/png" href="/assets/mini_logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,sans-serif;color:#fff;background:#080b22;display:grid;place-items:center;padding:24px}.auth-glow{position:fixed;inset:-20%;background:radial-gradient(ellipse at 28% 35%,rgba(109,40,217,.62),transparent 42%),radial-gradient(ellipse at 75% 68%,rgba(0,102,255,.55),transparent 42%),linear-gradient(135deg,#080b22,#11113b 55%,#07152e);filter:blur(8px);z-index:-1}.auth-card{width:min(100%,460px);padding:40px 36px;border:1px solid rgba(255,255,255,.17);border-radius:28px;background:rgba(13,17,48,.78);box-shadow:0 24px 90px rgba(0,0,0,.38),0 0 55px rgba(92,65,230,.22);backdrop-filter:blur(22px)}.brand{text-align:center;font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px;background:linear-gradient(90deg,#b58cff,#62a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}.subtitle{text-align:center;color:#b8c0df;font-size:14px;margin:0 0 26px;line-height:1.55}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:rgba(255,255,255,.07);border-radius:14px;margin-bottom:24px}.tab{border:0;border-radius:10px;padding:12px;background:transparent;color:#aeb7d8;font:600 14px Inter;cursor:pointer}.tab.active{background:linear-gradient(110deg,#7138dc,#176de9);color:white}label{display:block;font-size:13px;font-weight:600;color:#dce3ff;margin:0 0 8px}.field{margin-bottom:17px}input{width:100%;height:49px;border:1px solid rgba(195,205,255,.2);border-radius:12px;padding:0 15px;background:rgba(255,255,255,.07);color:#fff;font:14px Inter;outline:none}input:focus{border-color:#8c75ff;box-shadow:0 0 0 3px rgba(124,91,255,.16)}input::placeholder{color:#8490b5}.consent{display:flex;align-items:flex-start;gap:10px;margin:17px 0 18px;color:#c4cbe5;font-size:12px;line-height:1.6}.consent input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:#8054ed}.consent a{color:#a9bfff;text-decoration:underline;text-underline-offset:2px}.submit{width:100%;height:50px;border:0;border-radius:13px;background:linear-gradient(110deg,#7138dc,#176de9);color:white;font:700 15px Inter;cursor:pointer}.submit:disabled{opacity:.65}.message{min-height:20px;margin:13px 0 0;text-align:center;font-size:13px;color:#ff9da9}.back{display:block;text-align:center;margin-top:22px;color:#aebce8;text-decoration:none;font-size:13px}@media(max-width:480px){.auth-card{padding:30px 22px}}</style>
+<style id="openpay-unified-violet-hover">
+/* Единая фиолетовая подсветка пунктов меню во всех шапках OpenPay */
+header .nav-links > a:hover,
+header .nav-links > a:focus-visible,
+header .nav-links > div > a:hover,
+header .nav-links > div > a:focus-visible,
+header .nav-links .about-dropdown-menu a:hover,
+header .nav-links .about-dropdown-menu a:focus-visible,
+header .nav-links .foreign-nav-trigger:hover,
+header .nav-links .foreign-nav-trigger:focus-visible,
+header .nav-links .foreign-nav-menu a:hover,
+header .nav-links .foreign-nav-menu a:focus-visible,
+header .nav-links .foreign-nav-item:hover,
+header .nav-links .foreign-nav-item:focus-visible,
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-item.has-submenu:hover,
+header .nav-links .foreign-nav-item.has-submenu:focus-within,
+header .nav-links .foreign-nav-item.has-submenu:hover .foreign-nav-parent-link,
+header .nav-links .foreign-nav-item.has-submenu:focus-within .foreign-nav-parent-link {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .075) !important;
+}
+</style>
+
+</head>
+<body><div class="auth-glow"></div><main class="auth-card"><div class="brand">OpenPay</div><p class="subtitle">Войдите в аккаунт или создайте новый,<br>чтобы продолжить работу с картами</p><div class="tabs"><button class="tab active" id="loginTab" type="button">Войти</button><button class="tab" id="registerTab" type="button">Регистрация</button></div>
+<form id="authForm"><div class="field"><label for="email">Электронная почта</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></div><div class="field"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Не менее 8 символов" minlength="8" required></div><label class="consent"><input id="consent" type="checkbox" required><span>Я подтверждаю, что ознакомлен(а) с <a href="/consent.html" target="_blank" rel="noopener">Согласием на обработку персональных данных</a> и <a href="/offer.html" target="_blank" rel="noopener">Публичной офертой об использовании</a>.</span></label><button class="submit" id="submitBtn" type="submit">Войти в аккаунт</button><p class="message" id="message" role="alert"></p></form><a class="back" href="/">Вернуться на главную</a></main>
+<script>const params=new URLSearchParams(location.search),next=params.get('next')||'/';let mode='login';const loginTab=document.getElementById('loginTab'),registerTab=document.getElementById('registerTab'),submitBtn=document.getElementById('submitBtn'),password=document.getElementById('password'),form=document.getElementById('authForm'),message=document.getElementById('message');function setMode(m){mode=m;loginTab.classList.toggle('active',m==='login');registerTab.classList.toggle('active',m==='register');submitBtn.textContent=m==='login'?'Войти в аккаунт':'Создать аккаунт';password.autocomplete=m==='login'?'current-password':'new-password';message.textContent=''}loginTab.onclick=()=>setMode('login');registerTab.onclick=()=>setMode('register');form.addEventListener('submit',async e=>{e.preventDefault();message.textContent='';if(!document.getElementById('consent').checked){message.textContent='Подтвердите ознакомление с документами.';return}submitBtn.disabled=true;try{const response=await fetch('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:password.value,consent:true})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось выполнить запрос');location.href=next.startsWith('/')&&!next.startsWith('//')?next:'/'}catch(err){message.textContent=err.message}finally{submitBtn.disabled=false}});</script></body></html>
