@@ -2,7 +2,7 @@
   const header = `
     <header class="op-site-header">
       <div class="op-header-inner">
-        <a class="op-brand" href="/" aria-label="OpenPay — главная"><img src="/assets/mini_logo.png" alt=""><span>OpenPay</span></a>
+        <a class="op-brand" href="/" aria-label="OpenPay — главная"><span>OpenPay</span></a>
         <nav class="op-nav" aria-label="Основная навигация">
           <a href="/foreign-services">Зарубежные сервисы</a>
           <a href="/instructions.html">Инструкции</a>
@@ -20,7 +20,7 @@
     <footer class="openpay-footer" aria-label="Информация об OpenPay">
       <div class="openpay-footer-main">
         <div class="openpay-footer-company-column">
-          <a aria-label="OpenPay — главная" href="/"><img class="openpay-footer-logo" src="/assets/openpay_logo_name.png" alt="OpenPay"></a>
+          <a class="openpay-footer-logo-text" aria-label="OpenPay — главная" href="/">OpenPay</a>
           <p class="openpay-footer-description">Современные платёжные решения для удобной оплаты зарубежных сервисов и покупок по всему миру.</p>
         </div>
         <nav class="openpay-footer-links" aria-label="Разделы сайта">
@@ -38,7 +38,7 @@
         </nav>
         <div class="openpay-footer-visual">
           <a class="openpay-footer-cta" href="/auth">Выпустить виртуальную карту</a>
-          <img class="openpay-footer-character" src="/assets/Асоциативный персонаж OpenPay.png" alt="Персонаж OpenPay" loading="lazy">
+          
         </div>
       </div>
       <div class="openpay-footer-bottom"><p class="openpay-footer-copyright">© 2026 OpenPay</p></div>
