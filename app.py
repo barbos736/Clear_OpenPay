@@ -13,6 +13,29 @@ app = Flask(__name__, static_folder='static', template_folder='.')
 app.secret_key = os.environ.get('OPENPAY_SECRET_KEY', 'CHANGE-THIS-SECRET-BEFORE-DEPLOYMENT')
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax', MAX_CONTENT_LENGTH=3 * 1024 * 1024)
 
+@app.after_request
+def inject_cookie_manager(response):
+    content_type = response.headers.get('Content-Type', '')
+    if response.status_code == 200 and 'text/html' in content_type:
+        html = response.get_data(as_text=True)
+        if '</head>' in html and '/static/js/cookie-consent.js' not in html:
+            html = html.replace(
+                '</head>',
+                '<link rel="stylesheet" href="/static/css/cookie-consent.css?v=1">'
+                '</head>',
+                1
+            )
+        if '</body>' in html and '/static/js/cookie-consent.js' not in html:
+            html = html.replace(
+                '</body>',
+                '<script defer src="/static/js/cookie-consent.js?v=1"></script>'
+                '</body>',
+                1
+            )
+        response.set_data(html)
+    return response
+
+
 def current_user():
     user_id = session.get('user_id')
     if not user_id:
