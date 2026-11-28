@@ -640,7 +640,7 @@ def static_pages(filename):
             or (len(relative.parts) == 1 and relative.name in private_templates)
             or any(part.startswith('.') for part in relative.parts)):
         return ('Not found', 404)
-    return send_from_directory(BASE, str(relative))
+    return send_from_directory(BASE, relative.as_posix())
 
 if __name__ == '__main__':
     init_db()
