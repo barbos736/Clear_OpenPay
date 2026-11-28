@@ -667,7 +667,6 @@ def issue_test_card():
             conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
                          (order_id, user['id'], 'started', 'Заказ создан при подтверждении выпуска'))
         elif order['status'] == 'completed':
-            session.pop('pending_card_order_id', None)
             return jsonify({'ok': True, 'redirect': '/account', 'order_number': order['public_id']})
         elif order['status'] in ('failed', 'cancelled'):
             return jsonify({'error': 'Этот заказ завершён. Обновите страницу оформления, чтобы создать новый заказ.'}), 409
@@ -682,7 +681,6 @@ def issue_test_card():
         conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
                      (order_id, user['id'], 'completed', 'Виртуальная карта создана в тестовом режиме'))
         order_number = conn.execute('SELECT public_id FROM payment_orders WHERE id=?', (order_id,)).fetchone()['public_id']
-    session.pop('pending_card_order_id', None)
     return jsonify({'ok': True, 'card_id': cur.lastrowid, 'redirect': '/account', 'order_number': order_number})
 
 @app.post('/api/topup')
