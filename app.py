@@ -121,22 +121,29 @@ def admin_users_list():
         return jsonify({'error': 'Недостаточно прав.'}), 403
     search = (request.args.get('q') or '').strip()[:120]
     sort = request.args.get('sort', 'newest')
+    try:
+        page = max(1, int(request.args.get('page', '1')))
+    except ValueError:
+        page = 1
+    page_size = 50
     order = 'u.created_at ASC,u.id ASC' if sort == 'oldest' else 'u.created_at DESC,u.id DESC'
-    sql = f"""SELECT u.id,u.email,u.username,u.balance_usd,u.balance_eur,u.avatar_path,u.created_at,
-        (SELECT COUNT(*) FROM cards c WHERE c.user_id=u.id) AS cards_count,
-        (SELECT COUNT(*) FROM transactions t WHERE t.user_id=u.id) AS transactions_count,
-        (SELECT COUNT(*) FROM support_tickets st WHERE st.user_id=u.id) AS tickets_count,
-        (SELECT MAX(t.created_at) FROM transactions t WHERE t.user_id=u.id) AS last_activity
-        FROM users u WHERE 1=1"""
+    where = " FROM users u WHERE 1=1"
     params = []
     if search:
-        sql += " AND (CAST(u.id AS TEXT)=? OR u.email LIKE ? OR u.username LIKE ?)"
+        where += " AND (CAST(u.id AS TEXT)=? OR u.email LIKE ? OR u.username LIKE ?)"
         like = f'%{search}%'
         params.extend([search, like, like])
-    sql += f" ORDER BY {order} LIMIT 300"
     with db() as conn:
-        rows = [dict(row) for row in conn.execute(sql, params).fetchall()]
-    return jsonify({'users': rows, 'count': len(rows), 'limit': 300})
+        total = conn.execute('SELECT COUNT(*)' + where, params).fetchone()[0]
+        sql = f"""SELECT u.id,u.email,u.username,u.balance_usd,u.balance_eur,u.avatar_path,u.created_at,
+            (SELECT COUNT(*) FROM cards c WHERE c.user_id=u.id) AS cards_count,
+            (SELECT COUNT(*) FROM transactions t WHERE t.user_id=u.id) AS transactions_count,
+            (SELECT COUNT(*) FROM support_tickets st WHERE st.user_id=u.id) AS tickets_count,
+            (SELECT MAX(t.created_at) FROM transactions t WHERE t.user_id=u.id) AS last_activity
+            {where} ORDER BY {order} LIMIT ? OFFSET ?"""
+        rows = [dict(row) for row in conn.execute(sql, params + [page_size, (page - 1) * page_size]).fetchall()]
+    return jsonify({'users': rows, 'count': total, 'page': page, 'page_size': page_size,
+                    'pages': (total + page_size - 1) // page_size})
 
 
 @app.get('/api/admin/users/<int:user_id>')
