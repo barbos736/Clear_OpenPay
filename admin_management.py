@@ -19,7 +19,7 @@ PERMISSIONS = {
 ROLE_PERMISSIONS = {
     'superadmin': set(PERMISSIONS),
     'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations'},
-    'support': {'dashboard', 'users', 'support', 'errors'},
+    'support': {'dashboard', 'support', 'errors'},
     'analyst': {'dashboard', 'audit', 'errors', 'registrations'},
 }
 ROLE_LABELS = {
