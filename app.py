@@ -156,7 +156,7 @@ def support_attachment(filename):
             WHERE m.attachment_path=? LIMIT 1""", (attachment_path,)).fetchone()
     if not row:
         return ('Not found', 404)
-    if not is_admin_user(user) and (row['user_id'] != user['id'] or row['is_internal']):
+    if not has_admin_permission(user, 'support') and (row['user_id'] != user['id'] or row['is_internal']):
         return ('Доступ запрещён.', 403)
     return send_from_directory(SUPPORT_UPLOAD_DIR, safe_name, as_attachment=True,
                                download_name=row['attachment_name'] or safe_name)
@@ -167,7 +167,7 @@ def admin_users_page():
     user = current_user()
     if not user:
         return redirect('/auth?next=%2Fadmin%2Fusers')
-    if not is_admin_user(user):
+    if not has_admin_permission(user, 'users'):
         return ('<h1>Доступ запрещён</h1><p>Адрес этого аккаунта не включён в OPENPAY_ADMIN_EMAILS.</p>', 403)
     return render_template('admin_users.html', user=user)
 
@@ -175,7 +175,7 @@ def admin_users_page():
 @app.get('/api/admin/users/summary')
 def admin_users_summary():
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'users'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     with db() as conn:
         stats = conn.execute("""SELECT
@@ -193,7 +193,7 @@ def admin_users_summary():
 @app.get('/api/admin/users')
 def admin_users_list():
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'users'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     search = (request.args.get('q') or '').strip()[:120]
     sort = request.args.get('sort', 'newest')
@@ -225,7 +225,7 @@ def admin_users_list():
 @app.get('/api/admin/users/<int:user_id>')
 def admin_user_detail(user_id):
     admin = current_user()
-    if not admin or not is_admin_user(admin):
+    if not admin or not has_admin_permission(admin, 'users'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     with db() as conn:
         row = conn.execute("""SELECT id,email,username,balance_usd,balance_eur,avatar_path,created_at
@@ -283,7 +283,7 @@ def admin_support_page():
     user = current_user()
     if not user:
         return redirect('/auth?next=%2Fadmin%2Fsupport')
-    if not is_admin_user(user):
+    if not has_admin_permission(user, 'support'):
         return ('<h1>Доступ запрещён</h1><p>Адрес этого аккаунта не включён в OPENPAY_ADMIN_EMAILS.</p><p><a href="/account">Вернуться в личный кабинет</a></p>', 403)
     return render_template('admin_support.html', user=user)
 
@@ -382,7 +382,7 @@ def support_ticket_reply(ticket_id):
 @app.get('/api/admin/support/summary')
 def admin_support_summary():
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     with db() as conn:
         total = conn.execute("SELECT COUNT(*) FROM support_tickets WHERE status NOT IN ('Решено','Закрыто')").fetchone()[0]
@@ -395,7 +395,7 @@ def admin_support_summary():
 @app.get('/api/admin/support/meta')
 def admin_support_meta():
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     emails = sorted(configured_admin_emails())
     admins = []
@@ -411,7 +411,7 @@ def admin_support_meta():
 @app.get('/api/admin/support/tickets')
 def admin_support_ticket_list():
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     status = (request.args.get('status') or '').strip()
     search = (request.args.get('q') or '').strip()[:120]
@@ -441,7 +441,7 @@ def admin_support_ticket_list():
 @app.get('/api/admin/support/tickets/<int:ticket_id>')
 def admin_support_ticket_detail(ticket_id):
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     with db() as conn:
         row = conn.execute("""SELECT t.*,u.username AS user_name,u.email AS user_email,
@@ -466,7 +466,7 @@ def admin_support_ticket_detail(ticket_id):
 @app.post('/api/admin/support/tickets/<int:ticket_id>/messages')
 def admin_support_reply(ticket_id):
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     body = (request.form.get('message') or '').strip()
     internal = request.form.get('internal') == 'true'
@@ -504,7 +504,7 @@ def admin_support_reply(ticket_id):
 @app.post('/api/admin/support/tickets/<int:ticket_id>/manage')
 def admin_support_manage_ticket(ticket_id):
     user = current_user()
-    if not user or not is_admin_user(user):
+    if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
     data = request.get_json(silent=True) or {}
     allowed_statuses = ('Новое', 'В работе', 'Ожидает ответа пользователя',
