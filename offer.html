@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Публичная оферта - OpenPay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--white:#FFFFFF;--primary-violet:#6D28D9;--primary-blue:#0066FF;--dark-navy:#0A2540;--bg-light:#F8F9FC;--gradient-brand:linear-gradient(135deg,var(--primary-violet),var(--primary-blue));--gradient-text:linear-gradient(90deg,var(--primary-violet),var(--primary-blue));--shadow-sm:0 4px 12px rgba(10,37,64,.05);--radius-pill:100px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}body{background:var(--bg-light);color:var(--dark-navy);background-image:radial-gradient(circle at 0 0,rgba(109,40,217,.05),transparent 50%),radial-gradient(circle at 100% 100%,rgba(0,102,255,.05),transparent 50%);background-attachment:fixed}a{text-decoration:none;color:inherit}
+
+.logo-container{display:flex;align-items:center;gap:12px}.logo-img{height:36px;width:36px;border-radius:50%;object-fit:cover}.logo-text{font-size:20px;font-weight:800;letter-spacing:-.5px;background:var(--gradient-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.nav-links{display:flex;align-items:center;gap:24px;margin-left:8px;margin-right:auto;font-size:15px;font-weight:500;white-space:nowrap}.nav-links a:hover{color:var(--primary-violet)}
+        /* =========================================
+           ШАПКА (HEADER)
+           ========================================= */
+        header {
+            position: fixed;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+            max-width: 1200px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-img {
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: flex-start;
+            margin-left: 28px;
+            margin-right: auto;
+            gap: 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--dark-navy);
+        }
+
+        .nav-links a {
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-violet);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-outline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(10, 37, 64, 0.1);
+            background: transparent;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-violet);
+            color: var(--primary-violet);
+            background: rgba(109, 40, 217, 0.05);
+        }
+
+        .btn-icon-img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .btn-primary {
+            color: #FFFFFF;
+            -webkit-text-fill-color: #FFFFFF;
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--gradient-brand);
+            color: var(--white);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+
+        /* Выпадающее меню «О нас» */
+        .about-dropdown { position: relative; display: flex; align-items: center; }
+        .about-dropdown-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 10px 0; }
+        .about-chevron { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s ease; }
+        .about-dropdown-menu {
+            position: absolute; top: calc(100% + 9px); left: -14px; min-width: 255px;
+            display: flex; flex-direction: column; gap: 0; padding: 12px 0;
+            background: rgba(255,255,255,.98); border: 1px solid rgba(10,37,64,.06);
+            border-radius: 20px; box-shadow: 0 14px 36px rgba(10,37,64,.13);
+            opacity: 0; visibility: hidden; transform: translateY(8px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease; z-index: 200;
+        }
+        .about-dropdown-menu a { display: block; padding: 10px 20px; white-space: nowrap; color: #536174; font-size: 14px; font-weight: 400; transition: color .18s ease, background .18s ease; }
+        .about-dropdown-menu a:hover, .about-dropdown-menu a:focus-visible { color: var(--primary-violet); background: rgba(109,40,217,.045); }
+        .about-dropdown:hover .about-dropdown-menu, .about-dropdown:focus-within .about-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .about-dropdown:hover .about-chevron, .about-dropdown:focus-within .about-chevron { transform: rotate(225deg) translate(-1px,-1px); }
+        @media (max-width: 1024px) { .about-dropdown-menu { left: 0; } }
+
+
+
+@media (max-width: 1024px) {
+    .nav-links { display: none; }
+    .about-dropdown-menu { left: 0; }
+}
+@media (max-width: 768px) {
+    .header-inner { padding: 10px 16px; }
+    .btn-outline span { display: none; }
+    .btn-outline { padding: 10px; }
+}
+
+.policy-wrap{max-width:1100px;margin:0 auto;padding:150px 28px 70px}.breadcrumbs{font-size:13px;color:#7b8493;margin-bottom:24px}.breadcrumbs a:hover{color:var(--primary-violet)}.policy-card{background:#fff;border:1px solid rgba(10,37,64,.06);border-radius:24px;padding:clamp(24px,5vw,64px);box-shadow:0 18px 55px rgba(10,37,64,.06)}
+.policy-card h1{font-size:clamp(27px,4vw,40px);line-height:1.2;letter-spacing:-.8px;margin:0 0 24px;color:#101828}.policy-card h2{font-size:19px;line-height:1.35;margin:30px 0 12px;color:#172b4d}.policy-card p{font-size:15px;line-height:1.8;color:#566174;margin:0 0 12px;white-space:pre-line}.policy-card .policy-list{padding-left:22px;position:relative}.policy-card .policy-list:before{content:"•";position:absolute;left:5px;color:#6D28D9}
+.policy-wrap{padding:150px 28px 70px}
+@media (max-width: 760px) {
+    .policy-wrap{padding:125px 16px 40px}
+    .policy-card{border-radius:18px}
+    .policy-card p{font-size:14px}
+}
+
+/* Порядок элементов шапки: логотип, навигация, кнопки справа */
+.header-inner { display:flex; align-items:center; justify-content:space-between; }
+.logo-container { order:0; margin-right:0; flex:0 0 auto; }
+.nav-links { order:1; width:auto; justify-content:flex-start; margin-left:28px; margin-right:auto; gap:24px; }
+.header-actions { order:2; flex:0 0 auto; margin-left:24px; }
+
+
+.policy-card .document-subtitle{font-size:17px;font-weight:600;color:#52627a;margin-top:-8px;margin-bottom:22px;line-height:1.55}
+</style>
+<link rel="stylesheet" href="footer.css">
+
+<link rel="stylesheet" href="/static/css/auth-header.css">
+    <link rel="icon" type="image/png" href="/assets/mini_logo.png">
+
+<style id="openpay-unified-violet-hover">
+/* Единая фиолетовая подсветка пунктов меню во всех шапках OpenPay */
+header .nav-links > a:hover,
+header .nav-links > a:focus-visible,
+header .nav-links > div > a:hover,
+header .nav-links > div > a:focus-visible,
+header .nav-links .about-dropdown-menu a:hover,
+header .nav-links .about-dropdown-menu a:focus-visible,
+header .nav-links .foreign-nav-trigger:hover,
+header .nav-links .foreign-nav-trigger:focus-visible,
+header .nav-links .foreign-nav-menu a:hover,
+header .nav-links .foreign-nav-menu a:focus-visible,
+header .nav-links .foreign-nav-item:hover,
+header .nav-links .foreign-nav-item:focus-visible,
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-item.has-submenu:hover,
+header .nav-links .foreign-nav-item.has-submenu:focus-within,
+header .nav-links .foreign-nav-item.has-submenu:hover .foreign-nav-parent-link,
+header .nav-links .foreign-nav-item.has-submenu:focus-within .foreign-nav-parent-link {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .075) !important;
+}
+</style>
+
+<style id="openpay-canonical-header">
+header {
+            position: fixed;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+        }
+.header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+            max-width: 1200px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+.logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+.logo-img {
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+.logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+.nav-links {
+            display: flex;
+            justify-content: flex-start;
+            margin-left: 28px;
+            margin-right: auto;
+            gap: 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--dark-navy);
+        }
+.nav-links a {
+            transition: color 0.3s ease;
+        }
+.nav-links a:hover {
+            color: var(--primary-violet);
+        }
+.header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+.btn-outline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(10, 37, 64, 0.1);
+            background: transparent;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+.btn-outline:hover {
+            border-color: var(--primary-violet);
+            color: var(--primary-violet);
+            background: rgba(109, 40, 217, 0.05);
+        }
+.btn-icon-img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+.btn-primary {
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--gradient-brand);
+            color: var(--white);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.3);
+        }
+.btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+.about-dropdown { position: relative; display: flex; align-items: center; }
+.about-dropdown-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 10px 0; }
+.about-chevron { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s ease; }
+.about-dropdown-menu {
+            position: absolute; top: calc(100% + 9px); left: -14px; min-width: 255px;
+            display: flex; flex-direction: column; gap: 0; padding: 12px 0;
+            background: rgba(255,255,255,.98); border: 1px solid rgba(10,37,64,.06);
+            border-radius: 20px; box-shadow: 0 14px 36px rgba(10,37,64,.13);
+            opacity: 0; visibility: hidden; transform: translateY(8px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease; z-index: 200;
+        }
+.about-dropdown-menu a { display: block; padding: 10px 20px; white-space: nowrap; color: #536174; font-size: 14px; font-weight: 400; transition: color .18s ease, background .18s ease; }
+.about-dropdown-menu a:hover, .about-dropdown-menu a:focus-visible { color: var(--primary-violet); background: rgba(109,40,217,.045); }
+.about-dropdown:hover .about-dropdown-menu, .about-dropdown:focus-within .about-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.about-dropdown:hover .about-chevron, .about-dropdown:focus-within .about-chevron { transform: rotate(225deg) translate(-1px,-1px); }
+.foreign-nav-dropdown{position:relative;display:flex;align-items:center}
+.foreign-nav-trigger{display:inline-flex;align-items:center;gap:7px;padding:10px 0;font:inherit;color:var(--dark-navy);background:none;border:0;cursor:pointer;white-space:nowrap;transition:color .3s ease}
+.foreign-nav-menu{position:absolute;top:calc(100% + 9px);left:-14px;min-width:255px;display:flex;flex-direction:column;gap:0;padding:12px 0;background:rgba(255,255,255,.98);border:1px solid rgba(10,37,64,.06);border-radius:20px;box-shadow:0 14px 36px rgba(10,37,64,.13);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease;z-index:200}
+.foreign-nav-trigger:hover,.foreign-nav-trigger:focus-visible,.foreign-nav-dropdown:hover>.foreign-nav-trigger,.foreign-nav-dropdown:focus-within>.foreign-nav-trigger{color:var(--primary-violet)}
+.foreign-nav-dropdown:hover .foreign-nav-menu,.foreign-nav-dropdown:focus-within .foreign-nav-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.foreign-nav-dropdown:hover>.foreign-nav-trigger .about-chevron,.foreign-nav-dropdown:focus-within>.foreign-nav-trigger .about-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.foreign-nav-item{position:relative;display:flex!important;justify-content:space-between;align-items:center;padding:0 20px!important;color:#536174!important;font-size:14px!important;font-weight:400!important;line-height:1.35;white-space:nowrap;transition:color .18s ease,background .18s ease}
+.foreign-nav-parent-link{display:block;flex:1;padding:10px 0;color:inherit;text-decoration:none}
+.foreign-nav-sub-chevron{flex:0 0 7px;width:7px;height:7px;margin-left:10px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg) translateY(-1px);transition:transform .2s ease}
+.foreign-nav-item:hover .foreign-nav-sub-chevron,.foreign-nav-item:focus-within .foreign-nav-sub-chevron{transform:rotate(135deg) translate(-1px,-1px)}
+.foreign-nav-item:hover,.foreign-nav-item:focus-within,.foreign-nav-item:hover .foreign-nav-parent-link{color:var(--primary-violet)!important;background:rgba(109,40,217,.045)}
+.foreign-nav-submenu{display:flex;flex-direction:column;align-items:stretch;position:absolute;left:calc(100% - 1px);top:-12px;width:255px;padding:12px 0;background:rgba(255,255,255,.98);border:1px solid rgba(10,37,64,.06);border-radius:0 20px 20px 20px;box-shadow:0 14px 36px rgba(10,37,64,.13);opacity:0;visibility:hidden;transform:translateX(7px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease;z-index:201}
+.foreign-nav-item:hover .foreign-nav-submenu,.foreign-nav-item:focus-within .foreign-nav-submenu{opacity:1;visibility:visible;transform:translateX(0)}
+.foreign-nav-submenu a{display:block;width:100%;box-sizing:border-box;padding:9px 20px;color:#536174;font-size:14px;font-weight:400;line-height:1.25;text-decoration:none;white-space:normal;transition:color .18s ease,background .18s ease}
+.foreign-nav-submenu a:hover,.foreign-nav-submenu a:focus-visible{color:var(--primary-violet);background:rgba(109,40,217,.045)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:22px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px 24px;border-radius:var(--radius-pill);box-shadow:var(--shadow-sm);width:100%;max-width:1200px;border:1px solid rgba(255,255,255,.7)}
+.logo-container{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo-img{height:36px;width:36px;border-radius:50%;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.logo-text{font-size:20px;font-weight:800;letter-spacing:-.5px;background:var(--gradient-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;align-items:center;justify-content:flex-start;margin-left:8px;margin-right:auto;gap:24px;font-size:15px;font-weight:500;color:var(--dark-navy);white-space:nowrap}
+.nav-links>a,.about-dropdown-toggle{color:var(--dark-navy);transition:color .2s ease}
+.nav-links>a:hover,.about-dropdown-toggle:hover{color:var(--primary-violet)}
+.about-dropdown{position:relative;display:flex;align-items:center}
+.about-dropdown-toggle{display:inline-flex;align-items:center;gap:7px;padding:10px 0}
+.about-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+.about-dropdown-menu{position:absolute;top:calc(100% + 9px);left:-14px;min-width:255px;display:flex;flex-direction:column;padding:12px 0;background:rgba(255,255,255,.98);border:1px solid rgba(10,37,64,.06);border-radius:20px;box-shadow:0 14px 36px rgba(10,37,64,.13);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease;z-index:200}
+.about-dropdown-menu a{display:block;padding:10px 20px;white-space:nowrap;color:#536174;font-size:14px;font-weight:400;transition:color .18s ease,background .18s ease}
+.about-dropdown-menu a:hover,.about-dropdown-menu a:focus-visible{color:var(--primary-violet);background:rgba(109,40,217,.045)}
+.about-dropdown:hover .about-dropdown-menu,.about-dropdown:focus-within .about-dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.about-dropdown:hover .about-chevron,.about-dropdown:focus-within .about-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.header-actions{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.btn-outline{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--radius-pill);border:1px solid rgba(10,37,64,.1);background:transparent;color:#101828;font-size:15px;font-weight:500;cursor:pointer;transition:all .3s ease;white-space:nowrap}
+.btn-outline:hover{border-color:var(--primary-violet);color:var(--primary-violet);background:rgba(109,40,217,.05)}
+.btn-icon-img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.btn-primary{padding:12px 24px;border-radius:var(--radius-pill);border:0;background:var(--gradient-brand);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s ease,box-shadow .3s ease;box-shadow:0 4px 16px rgba(0,102,255,.3);white-space:nowrap}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.foreign-nav-dropdown{position:relative;display:inline-flex;align-items:center}
+.foreign-nav-trigger{font:inherit;color:var(--dark-navy);background:none;border:0;padding:10px 0;cursor:pointer;display:flex;align-items:center;gap:7px;transition:color .3s ease}
+.foreign-nav-menu{display:none;position:absolute;z-index:1000;top:calc(100% + 8px);left:-16px;width:218px;padding:10px 0;background:#fff;border:1px solid #e9edf4;border-radius:14px;box-shadow:0 12px 35px rgba(15,35,65,.13)}
+.foreign-nav-dropdown:hover .foreign-nav-menu,.foreign-nav-dropdown:focus-within .foreign-nav-menu{display:block}
+.foreign-nav-item{position:relative;display:flex!important;justify-content:space-between;align-items:center;padding:0 16px!important;color:#4b5563!important;font-size:13px!important;line-height:1.25;white-space:nowrap}
+.foreign-nav-parent-link{display:block;flex:1;padding:8px 0;color:inherit;text-decoration:none}
+.foreign-nav-item:hover,.foreign-nav-item:hover .foreign-nav-parent-link,.foreign-nav-submenu a:hover{background:#f5f8fd;color:#2469df!important}
+.foreign-nav-submenu{display:none;flex-direction:column;align-items:stretch;position:absolute;left:calc(100% - 1px);top:-10px;width:220px;padding:8px 0;background:#fff;border:1px solid #e9edf4;border-radius:0 14px 14px 14px;box-shadow:0 12px 35px rgba(15,35,65,.13)}
+.foreign-nav-item:hover .foreign-nav-submenu,.foreign-nav-item:focus-within .foreign-nav-submenu{display:flex}
+.foreign-nav-submenu a{display:block;width:100%;box-sizing:border-box;padding:7px 12px;color:#4b5563;font-size:13px;line-height:1.2;text-decoration:none;white-space:normal}
+
+@media (max-width: 1024px) {
+  .nav-links { display: none; }
+  .about-dropdown-menu, .foreign-nav-menu { left: 0; }
+  .foreign-nav-submenu { left: calc(100% - 1px); }
+}
+@media (max-width: 768px) {
+  .header-inner { padding: 10px 16px; }
+  .btn-outline span { display: none; }
+  .btn-outline { padding: 10px; }
+}
+/* В пункте «Оплата зарубежных сервисов» при наведении — только фиолетовый текст, без подложки */
+.foreign-nav-item.has-submenu:hover,
+.foreign-nav-item.has-submenu:focus-within {
+  background: transparent !important;
+  color: var(--primary-violet) !important;
+}
+.foreign-nav-item.has-submenu:hover .foreign-nav-parent-link,
+.foreign-nav-item.has-submenu:focus-within .foreign-nav-parent-link {
+  background: transparent !important;
+  color: var(--primary-violet) !important;
+}
+
+</style>
+</head><body>
+<header>
+<div class="header-inner">
+<a aria-label="OpenPay - главная страница" class="logo-container" href="index.html">
+<img alt="OpenPay Logo" class="logo-img" src="assets/mini_logo.png"/>
+<span class="logo-text">OpenPay</span>
+</a>
+<nav class="nav-links">
+<div class="foreign-nav-dropdown">
+<button aria-expanded="false" aria-haspopup="true" class="foreign-nav-trigger" type="button">Зарубежные карты <span aria-hidden="true" class="about-chevron"></span></button>
+<div class="foreign-nav-menu">
+<div class="foreign-nav-item has-submenu">
+<a class="foreign-nav-parent-link" href="/foreign-services">Оплата зарубежных сервисов</a><span aria-hidden="true" class="foreign-nav-sub-chevron"></span>
+<div class="foreign-nav-submenu">
+<a href="/neural-networks">Нейросети</a>
+<a href="/category-placeholder?name=AI-инструменты%20для%20программистов">AI-инструменты для программистов</a>
+<a href="/streamings">Стриминги</a>
+<a href="/apple-services">Сервисы Apple</a>
+<a href="/google-services">Сервисы Google</a>
+<a href="/chinese-services.html">Китайские сервисы</a>
+<a href="/advertising-cabinets.html">Рекламные кабинеты</a>
+<a href="/cloud-services-api.html">Облачные сервисы и API</a>
+</div>
+</div>
+<a class="foreign-nav-item" href="/virtual-cards.html">Виртуальные карты</a>
+</div>
+</div>
+<div class="about-dropdown">
+<a aria-haspopup="true" class="about-dropdown-toggle" href="about.html">О нас <span aria-hidden="true" class="about-chevron"></span></a>
+<div class="about-dropdown-menu"><a href="faq.html">Часто задаваемые вопросы</a><a href="contacts.html">Контакты</a><a href="#complaint">Жалоба директору</a></div>
+</div>
+<a href="/category-placeholder?name=Блог">Блог</a>
+</nav>
+<div class="header-actions">
+<button class="btn-outline">
+<img alt="Поддержка" class="btn-icon-img" src="assets/otdel_logo.png"/>
+<span>Отдел поддержки</span>
+</button>
+<button class="btn-outline">
+<img alt="Войти" class="btn-icon-img" src="assets/client_logo.png"/>
+<span>Войти</span>
+</button>
+<button class="btn-primary">Оформить карту</button>
+</div>
+</div>
+</header>
+<main class="policy-wrap">
+<div class="breadcrumbs"><a href="index.html">Главная</a> / Документы / Условия пользования</div>
+<article class="policy-card">
+<h1>Публичная оферта об использовании информационно-технологического сервиса «OpenPay» для оплат за пределами РФ</h1>
+<p>Редакция от: 20 ноября 2026 года.</p>
+<p>Оператор (Исполнитель): [Укажи здесь название своей организации, например: ИП Ястребов Андрей Александрович / ООО «ОупенПэй»], ИНН: [Твой ИНН], ОГРН/ОГРНИП: [Твой ОГРН].</p>
+<p>Сайт: [Ссылка на сайт]</p>
+<p>Контакты поддержки: [Email или ссылка на Telegram-бот]</p>
+<h2>1. ОБЩИЕ ПОЛОЖЕНИЯ (ТЕРМИНЫ И ОПРЕДЕЛЕНИЯ)</h2>
+<p>1.1. Настоящий документ является официальным предложением (публичной офертой) Оператора в соответствии со ст. 437 Гражданского кодекса РФ и содержит условия предоставления услуг.</p>
+<p>1.2. Акцепт Оферты - полное и безоговорочное принятие условий Оферты, совершаемое Пользователем путем регистрации в Сервисе (через сайт или Telegram-бот), а также путем оплаты (пополнения баланса) услуг Исполнителя.</p>
+<p>1.3. Сервис «OpenPay» - информационно-технологическая платформа (сайт, Telegram-бот, личный кабинет), предоставляющая Пользователю технический доступ к инфраструктуре партнеров для выпуска виртуальных платежных карт и совершения трансграничных платежей.</p>
+<p>1.4. Пользователь - дееспособное физическое лицо, достигшее 18 лет, акцептовавшее настоящую Оферту.</p>
+<p>1.5. Виртуальная карта - виртуальный платежный инструмент, выпускаемый банком-партнером (эмитентом) на имя Пользователя, реквизиты которого отображаются в личном кабинете Сервиса.</p>
+<p>1.6. Партнеры - третьи лица (банки-эмитенты, платежные шлюзы, процессинговые центры), обеспечивающие техническую возможность выпуска карт, пополнения баланса и проведения платежей.</p>
+<h2>2. ПРЕДМЕТ ОФЕРТЫ</h2>
+<p>2.1. Исполнитель обязуется предоставить Пользователю доступ к функционалу Сервиса, а Пользователь обязуется использовать Сервис в соответствии с условиями настоящей Оферты и оплачивать сопутствующие комиссии.</p>
+<p>2.2. Исполнитель не является банком, кредитной организацией или оператором платежной системы. Исполнитель оказывает информационно-технологические услуги, включая предоставление интерфейса и технического доступа к партнерам.</p>
+<p>2.3. Выпуск виртуальных карт, проведение транзакций и хранение денежных средств осуществляются на стороне Партнеров (банков-эмитентов) в соответствии с их правилами и применимым законодательством.</p>
+<p>2.4. Сервис предназначен для оплаты товаров и услуг, предоставляемых зарубежными (иностранными) компаниями и сервисами (подписки, программное обеспечение, игры, нейросети и т.д.).</p>
+<h2>3. ПОРЯДОК ОКАЗАНИЯ УСЛУГ</h2>
+<p>3.1. Для получения доступа к базовому функционалу Сервиса Пользователь проходит регистрацию. Прохождение процедуры идентификации и верификации (KYC) не является обязательным условием регистрации. При этом Исполнитель и/или Партнеры вправе запросить у Пользователя документы и сведения для прохождения KYC в случаях, когда такая проверка необходима в соответствии с законодательством, требованиями Партнеров, правилами платежной инфраструктуры или для предоставления отдельных функций Сервиса. До завершения запрошенной проверки соответствующие функции, включая выпуск карты или проведение отдельных операций, могут быть недоступны.</p>
+<p>3.2. Пользователь обязуется предоставлять достоверные, актуальные и полные сведения, а также документы, если их предоставление запрошено Исполнителем или Партнерами на законных основаниях. В случае выявления недостоверных сведений, подложных документов, предоставления чужих документов, попыток мошенничества или иных нарушений Исполнитель вправе отказать в предоставлении соответствующей функции, приостановить операции или ограничить/заблокировать доступ к аккаунту. Вопрос о возврате денежных средств в таких случаях решается с учетом фактически оказанных услуг, статуса операций, правил Партнеров и требований применимого законодательства; удержание или невозврат средств не производится автоматически только на основании факта блокировки аккаунта.</p>
+<p>3.3. Пополнение баланса для выпуска карты осуществляется в рублях РФ (через СБП) с последующей конвертацией в валюту карты (USD/EUR) по внутреннему курсу Партнера/Сервиса на момент пополнения.</p>
+<p>3.4. Пользователь самостоятельно несет ответственность за правильность вводимых реквизитов при оплате товаров и услуг.</p>
+<h2>4. ПРАВА И ОБЯЗАННОСТИ СТОРОН</h2>
+<p>4.1. Исполнитель обязуется:</p>
+<ul>
+<li>Обеспечивать техническую работоспособность Сервиса, за исключением времени проведения профилактических работ.</li>
+<li>Предоставлять клиентскую поддержку по вопросам работы Сервиса.</li>
+<li>Обеспечивать конфиденциальность данных Пользователя в соответствии с Политикой обработки персональных данных.</li>
+</ul>
+<p>4.2. Пользователь обязуется:</p>
+<ul>
+<li>Не использовать Сервис для проведения незаконных операций (финансирование терроризма, покупка запрещенных товаров, наркотиков, оружия, нелегальный гэмблинг и т.д.).</li>
+<li>Не передавать третьим лицам доступ к своему аккаунту и реквизитам виртуальной карты.</li>
+<li>Самостоятельно соблюдать налоговое законодательство своей страны.</li>
+</ul>
+<p>4.3. Исполнитель вправе:</p>
+<ul>
+<li>Приостановить или заблокировать доступ Пользователя к Сервису при наличии подозрений в нарушении правил, мошенничестве, а также по требованию Партнеров или государственных органов.</li>
+<li>Изменять условия Оферты в одностороннем порядке в соответствии с разделом 8 настоящей Оферты.</li>
+</ul>
+<h2>5. ФИНАНСОВЫЕ УСЛОВИЯ И КОМИССИИ</h2>
+<p>5.1. Стоимость услуг (комиссия за выпуск карты, комиссия за пополнение, комиссия за конвертацию валют) отображается в интерфейсе Сервиса (на сайте или в боте) до момента подтверждения операции Пользователем.</p>
+<p>5.2. Исполнитель вправе изменять размер комиссий. Новые размеры комиссий применяются к операциям, подтвержденным Пользователем после публикации соответствующей информации в Сервисе.</p>
+<p>5.3. Обязательство по проведению соответствующей операции считается исполненным в части действий Исполнителя после ее успешной обработки Партнером, если иное не следует из характера услуги и условий, доведенных до Пользователя до подтверждения операции.</p>
+<p>5.4. Порядок возврата средств: возврат средств возможен в случаях и порядке, предусмотренных применимым законодательством, настоящей Офертой и правилами Партнеров. В частности, Пользователь вправе обратиться за возвратом, если произошла техническая ошибка Сервиса, карта не была выпущена или баланс не был зачислен. Возврат за фактически оказанные услуги и успешно проведенные платежи может быть ограничен, если это допускается законодательством и условиями соответствующей услуги.</p>
+<h2>6. ОТВЕТСТВЕННОСТЬ СТОРОН И ОГРАНИЧЕНИЯ</h2>
+<p>6.1. Исполнитель не отвечает за:</p>
+<ul>
+<li>Отказ зарубежных сервисов (Netflix, OpenAI, Steam и др.) принимать карту к оплате.</li>
+<li>Блокировку аккаунтов Пользователя в сторонних сервисах (стримингах, социальных сетях, нейросетях).</li>
+<li>Действия банков-эмитентов, приведшие к приостановке операций, удержанию (холду) средств или блокировке карты, если такие действия не вызваны виновными действиями Исполнителя.</li>
+<li>Задержки платежей, вызванные работой банковской системы или санкционными ограничениями, если такие задержки находятся вне разумного контроля Исполнителя.</li>
+<li>Упущенную выгоду или косвенные убытки Пользователя в пределах, допускаемых применимым законодательством.</li>
+</ul>
+<p>6.2. Пользователь несет ответственность за соблюдение законодательства РФ и страны своего пребывания при использовании Сервиса.</p>
+<p>6.3. В случае блокировки виртуальной карты со стороны Партнера (банка-эмитента) по причинам, связанным с нарушением правил безопасности (подозрительная активность, передача карты третьим лицам), средства могут быть временно ограничены или заморожены Партнером на срок, определяемый Партнером и применимыми правилами. Исполнитель не контролирует решения банка-эмитента и не гарантирует сроки разблокировки или возврата средств, однако по запросу Пользователя предоставляет имеющуюся у него информацию о порядке обращения к Партнеру.</p>
+<h2>7. ОБСТОЯТЕЛЬСТВА НЕПРЕОДОЛИМОЙ СИЛЫ</h2>
+<p>7.1. Стороны освобождаются от ответственности за неисполнение обязательств, если оно вызвано обстоятельствами непреодолимой силы, включая войны, санкции, эмбарго, действия государственных органов, блокировки межбанковских систем (SWIFT), сбои в работе инфраструктуры интернета и иные чрезвычайные и непредотвратимые при данных условиях обстоятельства.</p>
+<h2>8. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ</h2>
+<p>8.1. Оферта вступает в силу с момента ее размещения на Сайте и действует бессрочно.</p>
+<p>8.2. Исполнитель вправе вносить изменения в Оферту. Изменения вступают в силу с момента публикации новой редакции на Сайте, если иной срок не указан в самой редакции. Изменения не применяются задним числом к уже подтвержденным операциям, если иное не предусмотрено законодательством.</p>
+<p>8.3. Все споры и разногласия решаются путем переговоров через службу поддержки. При невозможности достижения согласия спор подлежит рассмотрению в суде в соответствии с правилами подсудности и применимым законодательством РФ.</p>
+<p>8.4. Совершая действия по акцепту Оферты, Пользователь подтверждает, что ознакомился и согласен с условиями настоящей Оферты, а также с Политикой обработки персональных данных.</p>
+</article>
+</main>
+<footer class="openpay-footer" id="contacts" aria-label="Информация об OpenPay">
+  <div class="openpay-footer-main">
+    <div class="openpay-footer-company-column">
+      <a href="index.html" aria-label="OpenPay - главная страница"><img class="openpay-footer-logo" src="assets/openpay_logo_name.png" alt="OpenPay"></a>
+      <p class="openpay-footer-description">Современные платёжные решения для удобной оплаты зарубежных сервисов и покупок по всему миру.</p>
+      <div class="openpay-footer-company">
+        <p>Общество с ограниченной<br>ответственностью «Название»</p>
+        <p>ИНН: 11111111</p><p>КПП: 111111111</p><p>ОГРН/ОГРНИП: 11111111111</p>
+      </div>
+    </div>
+    <div class="openpay-footer-links" aria-label="Разделы сайта">
+      <span class="footer-link-heading">Виртуальные карты</span>
+      <span>Карты для оплаты в Европе</span><span>Оплата зарубежных сервисов</span><span>Зарубежные карты</span><span>Оплата за границей</span>
+      <span class="footer-link-gap" aria-hidden="true"></span>
+      <span>Поддержка</span><span>Блог</span>
+      <a href="about.html">О нас</a><a href="faq.html">Часто задаваемые вопросы</a>
+      <a href="index.html#complaint">Жалоба директору</a><a href="contacts.html">Контакты</a>
+    </div>
+    <div class="openpay-footer-visual">
+      <a class="openpay-footer-cta" href="index.html">Выпустить виртуальную карту</a>
+      <img class="openpay-footer-character" src="assets/Асоциативный персонаж OpenPay.png" alt="Персонаж OpenPay" loading="lazy">
+      <div class="openpay-footer-socials" aria-label="Социальные сети">
+        <span aria-label="VK"><img src="assets/vk_logo.png" alt="VK"></span>
+        <span aria-label="Telegram"><img src="assets/telegram_logo.png" alt="Telegram"></span>
+        <span aria-label="TikTok"><img src="assets/tik_tok.png" alt="TikTok"></span>
+      </div>
+    </div>
+  </div>
+  <div class="openpay-footer-bottom">
+    <nav class="openpay-footer-legal" aria-label="Документы">
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="offer.html">Условия пользования</a>
+      <a href="consent.html">Согласие на обработку данных</a>
+      <a href="cookie.html">Политика обработки cookie</a>
+    </nav>
+    <p class="openpay-footer-copyright">© 2026 «OpenPay»</p>
+  </div>
+</footer>
+<script src="/static/js/auth.js" defer></script>
+</body></html>

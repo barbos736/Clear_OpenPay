@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Публичная оферта - OpenPay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--white:#FFFFFF;--primary-violet:#6D28D9;--primary-blue:#0066FF;--dark-navy:#0A2540;--bg-light:#F8F9FC;--gradient-brand:linear-gradient(135deg,var(--primary-violet),var(--primary-blue));--gradient-text:linear-gradient(90deg,var(--primary-violet),var(--primary-blue));--shadow-sm:0 4px 12px rgba(10,37,64,.05);--radius-pill:100px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}body{background:var(--bg-light);color:var(--dark-navy);background-image:radial-gradient(circle at 0 0,rgba(109,40,217,.05),transparent 50%),radial-gradient(circle at 100% 100%,rgba(0,102,255,.05),transparent 50%);background-attachment:fixed}a{text-decoration:none;color:inherit}
+
+.logo-container{display:flex;align-items:center;gap:12px}.logo-img{height:36px;width:36px;border-radius:50%;object-fit:cover}.logo-text{font-size:20px;font-weight:800;letter-spacing:-.5px;background:var(--gradient-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.nav-links{display:flex;align-items:center;gap:24px;margin-left:8px;margin-right:auto;font-size:15px;font-weight:500;white-space:nowrap}.nav-links a:hover{color:var(--primary-violet)}
+        /* =========================================
+           ШАПКА (HEADER)
+           ========================================= */
+        header {
+            position: fixed;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+            max-width: 1200px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-img {
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: flex-start;
+            margin-left: 28px;
+            margin-right: auto;
+            gap: 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--dark-navy);
+        }
+
+        .nav-links a {
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-violet);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-outline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(10, 37, 64, 0.1);
+            background: transparent;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-violet);
+            color: var(--primary-violet);
+            background: rgba(109, 40, 217, 0.05);
+        }
+
+        .btn-icon-img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .btn-primary {
+            color: #FFFFFF;
+            -webkit-text-fill-color: #FFFFFF;
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--gradient-brand);
+            color: var(--white);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+
+        /* Выпадающее меню «О нас» */
+        .about-dropdown { position: relative; display: flex; align-items: center; }
+        .about-dropdown-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 10px 0; }
+        .about-chevron { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s ease; }
+        .about-dropdown-menu {
+            position: absolute; top: calc(100% + 9px); left: -14px; min-width: 255px;
+            display: flex; flex-direction: column; gap: 0; padding: 12px 0;
+            background: rgba(255,255,255,.98); border: 1px solid rgba(10,37,64,.06);
+            border-radius: 20px; box-shadow: 0 14px 36px rgba(10,37,64,.13);
+            opacity: 0; visibility: hidden; transform: translateY(8px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease; z-index: 200;
+        }
+        .about-dropdown-menu a { display: block; padding: 10px 20px; white-space: nowrap; color: #536174; font-size: 14px; font-weight: 400; transition: color .18s ease, background .18s ease; }
+        .about-dropdown-menu a:hover, .about-dropdown-menu a:focus-visible { color: var(--primary-violet); background: rgba(109,40,217,.045); }
+        .about-dropdown:hover .about-dropdown-menu, .about-dropdown:focus-within .about-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .about-dropdown:hover .about-chevron, .about-dropdown:focus-within .about-chevron { transform: rotate(225deg) translate(-1px,-1px); }
+        @media (max-width: 1024px) { .about-dropdown-menu { left: 0; } }
+
+
+
+@media (max-width: 1024px) {
+    .nav-links { display: none; }
+    .about-dropdown-menu { left: 0; }
+}
+@media (max-width: 768px) {
+    .header-inner { padding: 10px 16px; }
+    .btn-outline span { display: none; }
+    .btn-outline { padding: 10px; }
+}
+
+.policy-wrap{max-width:1100px;margin:0 auto;padding:150px 28px 70px}.breadcrumbs{font-size:13px;color:#7b8493;margin-bottom:24px}.breadcrumbs a:hover{color:var(--primary-violet)}.policy-card{background:#fff;border:1px solid rgba(10,37,64,.06);border-radius:24px;padding:clamp(24px,5vw,64px);box-shadow:0 18px 55px rgba(10,37,64,.06)}
+.policy-card h1{font-size:clamp(27px,4vw,40px);line-height:1.2;letter-spacing:-.8px;margin:0 0 24px;color:#101828}.policy-card h2{font-size:19px;line-height:1.35;margin:30px 0 12px;color:#172b4d}.policy-card p{font-size:15px;line-height:1.8;color:#566174;margin:0 0 12px;white-space:pre-line}.policy-card .policy-list{padding-left:22px;position:relative}.policy-card .policy-list:before{content:"•";position:absolute;left:5px;color:#6D28D9}
+.policy-wrap{padding:150px 28px 70px}
+@media (max-width: 760px) {
+    .policy-wrap{padding:125px 16px 40px}
+    .policy-card{border-radius:18px}
+    .policy-card p{font-size:14px}
+}
+
+/* Порядок элементов шапки: логотип, навигация, кнопки справа */
+.header-inner { display:flex; align-items:center; justify-content:space-between; }
+.logo-container { order:0; margin-right:0; flex:0 0 auto; }
+.nav-links { order:1; width:auto; justify-content:flex-start; margin-left:28px; margin-right:auto; gap:24px; }
+.header-actions { order:2; flex:0 0 auto; margin-left:24px; }
+
+
+.policy-card .document-subtitle{font-size:17px;font-weight:600;color:#52627a;margin-top:-8px;margin-bottom:22px;line-height:1.55}
+</style>
+<link rel="stylesheet" href="footer.css">
+
+<link rel="stylesheet" href="/static/css/auth-header.css">
+    <link rel="icon" type="image/png" href="/assets/mini_logo.png">
+
+<style id="openpay-unified-violet-hover">
+/* Единая фиолетовая подсветка пунктов меню во всех шапках OpenPay */
+header .nav-links > a:hover,
+header .nav-links > a:focus-visible,
+header .nav-links > div > a:hover,
+header .nav-links > div > a:focus-visible,
+header .nav-links .about-dropdown-menu a:hover,
+header .nav-links .about-dropdown-menu a:focus-visible,
+header .nav-links .foreign-nav-trigger:hover,
+header .nav-links .foreign-nav-trigger:focus-visible,
+header .nav-links .foreign-nav-menu a:hover,
+header .nav-links .foreign-nav-menu a:focus-visible,
+header .nav-links .foreign-nav-item:hover,
+header .nav-links .foreign-nav-item:focus-visible,
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-item.has-submenu:hover,
+header .nav-links .foreign-nav-item.has-submenu:focus-within,
+header .nav-links .foreign-nav-item.has-submenu:hover .foreign-nav-parent-link,
+header .nav-links .foreign-nav-item.has-submenu:focus-within .foreign-nav-parent-link {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .055) !important;
+}
+header .nav-links .foreign-nav-submenu a:hover,
+header .nav-links .foreign-nav-submenu a:focus-visible {
+  color: var(--primary-violet, #6D28D9) !important;
+  background-color: rgba(109, 40, 217, .075) !important;
+}
+</style>
+
+<style id="openpay-canonical-header">
+header {
+            position: fixed;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+        }
+.header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+            max-width: 1200px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+.logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+.logo-img {
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+.logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+.nav-links {
+            display: flex;
+            justify-content: flex-start;
+            margin-left: 28px;
+            margin-right: auto;
+            gap: 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--dark-navy);
+        }
+.nav-links a {
+            transition: color 0.3s ease;
+        }
+.nav-links a:hover {
+            color: var(--primary-violet);
+        }
+.header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+.btn-outline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(10, 37, 64, 0.1);
+            background: transparent;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+.btn-outline:hover {
+            border-color: var(--primary-violet);
+            color: var(--primary-violet);
+            background: rgba(109, 40, 217, 0.05);
+        }
+.btn-icon-img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+.btn-primary {
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--gradient-brand);
+            color: var(--white);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.3);
+        }
+.btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+.about-dropdown { position: relative; display: flex; align-items: center; }
+.about-dropdown-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 10px 0; }
+.about-chevron { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s ease; }
+.about-dropdown-menu {
+            position: absolute; top: calc(100% + 9px); left: -14px; min-width: 255px;
+            display: flex; flex-direction: column; gap: 0; padding: 12px 0;
+            background: rgba(255,255,255,.98); border: 1px solid rgba(10,37,64,.06);
+            border-radius: 20px; box-shadow: 0 14px 36px rgba(10,37,64,.13);
+            opacity: 0; visibility: hidden; transform: translateY(8px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease; z-index: 200;
+        }
+.about-dropdown-menu a { display: block; padding: 10px 20px; white-space: nowrap; color: #536174; font-size: 14px; font-weight: 400; transition: color .18s ease, background .18s ease; }
+.about-dropdown-menu a:hover, .about-dropdown-menu a:focus-visible { color: var(--primary-violet); background: rgba(109,40,217,.045); }
+.about-dropdown:hover .about-dropdown-menu, .about-dropdown:focus-within .about-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.about-dropdown:hover .about-chevron, .about-dropdown:focus-within .about-chevron { transform: rotate(225deg) translate(-1px,-1px); }
+.foreign-nav-dropdown{position:relative;display:flex;align-items:center}
+.foreign-nav-trigger{display:inline-flex;align-items:center;gap:7px;padding:10px 0;font:inherit;color:var(--dark-navy);background:none;border:0;cursor:pointer;white-space:nowrap;transition:color .3s ease}
+.foreign-nav-menu{position:absolute;top:calc(100% + 9px);left:-14px;min-width:255px;display:flex;flex-direction:column;gap:0;padding:12px 0;background:rgba(255,255,255,.98);border:1px solid rgba(10,37,64,.06);border-radius:20px;box-shadow:0 14px 36px rgba(10,37,64,.13);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease;z-index:200}
+.foreign-nav-trigger:hover,.foreign-nav-trigger:focus-visible,.foreign-nav-dropdown:hover>.foreign-nav-trigger,.foreign-nav-dropdown:focus-within>.foreign-nav-trigger{color:var(--primary-violet)}
+.foreign-nav-dropdown:hover .foreign-nav-menu,.foreign-nav-dropdown:focus-within .foreign-nav-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.foreign-nav-dropdown:hover>.foreign-nav-trigger .about-chevron,.foreign-nav-dropdown:focus-within>.foreign-nav-trigger .about-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.foreign-nav-item{position:relative;display:flex!important;justify-content:space-between;align-items:center;padding:0 20px!important;color:#536174!important;font-size:14px!important;font-weight:400!important;line-height:1.35;white-space:nowrap;transition:color .18s ease,background .18s ease}
+.foreign-nav-parent-link{display:block;flex:1;padding:10px 0;color:inherit;text-decoration:none}
+.foreign-nav-sub-chevron{flex:0 0 7px;width:7px;height:7px;margin-left:10px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg) translateY(-1px);transition:transform .2s ease}
+.foreign-nav-item:hover .foreign-nav-sub-chevron,.foreign-nav-item:focus-within .foreign-nav-sub-chevron{transform:rotate(135deg) translate(-1px,-1px)}
+.foreign-nav-item:hover,.foreign-nav-item:focus-within,.foreign-nav-item:hover .foreign-nav-parent-link{color:var(--primary-violet)!important;background:rgba(109,40,217,.045)}
+.foreign-nav-submenu{display:flex;flex-direction:column;align-items:stretch;position:absolute;left:calc(100% - 1px);top:-12px;width:255px;padding:12px 0;background:rgba(255,255,255,.98);border:1px solid rgba(10,37,64,.06);border-radius:0 20px 20px 20px;box-shadow:0 14px 36px rgba(10,37,64,.13);opacity:0;visibility:hidden;transform:translateX(7px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease;z-index:201}
+.foreign-nav-item:hover .foreign-nav-submenu,.foreign-nav-item:focus-within .foreign-nav-submenu{opacity:1;visibility:visible;transform:translateX(0)}
+.foreign-nav-submenu a{display:block;width:100%;box-sizing:border-box;padding:9px 20px;color:#536174;font-size:14px;font-weight:400;line-height:1.25;text-decoration:none;white-space:normal;transition:color .18s ease,background .18s ease}
+.foreign-nav-submenu a:hover,.foreign-nav-submenu a:focus-visible{color:var(--primary-violet);background:rgba(109,40,217,.045)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:22px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px 24px;border-radius:var(--radius-pill);box-shadow:var(--shadow-sm);width:100%;max-width:1200px;border:1px solid rgba(255,255,255,.7)}
+.logo-container{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo-img{height:36px;width:36px;border-radius:50%;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.logo-text{font-size:20px;font-weight:800;letter-spacing:-.5px;background:var(--gradient-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;align-items:center;justify-content:flex-start;margin-left:8px;margin-right:auto;gap:24px;font-size:15px;font-weight:500;color:var(--dark-navy);white-space:nowrap}
+.nav-links>a,.about-dropdown-toggle{color:var(--dark-navy);transition:color .2s ease}
+.nav-links>a:hover,.about-dropdown-toggle:hover{color:var(--primary-violet)}
+.about-dropdown{position:relative;display:flex;align-items:center}
+.about-dropdown-toggle{display:inline-flex;align-items:center;gap:7px;padding:10px 0}
+.about-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+.about-dropdown-menu{position:absolute;top:calc(100% + 9px);left:-14px;min-width:255px;display:flex;flex-direction:column;padding:12px 0;background:rgba(255,255,255,.98);border:1px solid rgba(10,37,64,.06);border-radius:20px;box-shadow:0 14px 36px rgba(10,37,64,.13);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease;z-index:200}
+.about-dropdown-menu a{display:block;padding:10px 20px;white-space:nowrap;color:#536174;font-size:14px;font-weight:400;transition:color .18s ease,background .18s ease}
+.about-dropdown-menu a:hover,.about-dropdown-menu a:focus-visible{color:var(--primary-violet);background:rgba(109,40,217,.045)}
+.about-dropdown:hover .about-dropdown-menu,.about-dropdown:focus-within .about-dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.about-dropdown:hover .about-chevron,.about-dropdown:focus-within .about-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.header-actions{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.btn-outline{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--radius-pill);border:1px solid rgba(10,37,64,.1);background:transparent;color:#101828;font-size:15px;font-weight:500;cursor:pointer;transition:all .3s ease;white-space:nowrap}
+.btn-outline:hover{border-color:var(--primary-violet);color:var(--primary-violet);background:rgba(109,40,217,.05)}
+.btn-icon-img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.btn-primary{padding:12px 24px;border-radius:var(--radius-pill);border:0;background:var(--gradient-brand);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s ease,box-shadow .3s ease;box-shadow:0 4px 16px rgba(0,102,255,.3);white-space:nowrap}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.foreign-nav-dropdown{position:relative;display:inline-flex;align-items:center}
+.foreign-nav-trigger{font:inherit;color:var(--dark-navy);background:none;border:0;padding:10px 0;cursor:pointer;display:flex;align-items:center;gap:7px;transition:color .3s ease}
+.foreign-nav-menu{display:none;position:absolute;z-index:1000;top:calc(100% + 8px);left:-16px;width:218px;padding:10px 0;background:#fff;border:1px solid #e9edf4;border-radius:14px;box-shadow:0 12px 35px rgba(15,35,65,.13)}
+.foreign-nav-dropdown:hover .foreign-nav-menu,.foreign-nav-dropdown:focus-within .foreign-nav-menu{display:block}
+.foreign-nav-item{position:relative;display:flex!important;justify-content:space-between;align-items:center;padding:0 16px!important;color:#4b5563!important;font-size:13px!important;line-height:1.25;white-space:nowrap}
+.foreign-nav-parent-link{display:block;flex:1;padding:8px 0;color:inherit;text-decoration:none}
+.foreign-nav-item:hover,.foreign-nav-item:hover .foreign-nav-parent-link,.foreign-nav-submenu a:hover{background:#f5f8fd;color:#2469df!important}
+.foreign-nav-submenu{display:none;flex-direction:column;align-items:stretch;position:absolute;left:calc(100% - 1px);top:-10px;width:220px;padding:8px 0;background:#fff;border:1px solid #e9edf4;border-radius:0 14px 14px 14px;box-shadow:0 12px 35px rgba(15,35,65,.13)}
+.foreign-nav-item:hover .foreign-nav-submenu,.foreign-nav-item:focus-within .foreign-nav-submenu{display:flex}
+.foreign-nav-submenu a{display:block;width:100%;box-sizing:border-box;padding:7px 12px;color:#4b5563;font-size:13px;line-height:1.2;text-decoration:none;white-space:normal}
+
+@media (max-width: 1024px) {
+  .nav-links { display: none; }
+  .about-dropdown-menu, .foreign-nav-menu { left: 0; }
+  .foreign-nav-submenu { left: calc(100% - 1px); }
+}
+@media (max-width: 768px) {
+  .header-inner { padding: 10px 16px; }
+  .btn-outline span { display: none; }
+  .btn-outline { padding: 10px; }
+}
+/* В пункте «Оплата зарубежных сервисов» при наведении — только фиолетовый текст, без подложки */
+.foreign-nav-item.has-submenu:hover,
+.foreign-nav-item.has-submenu:focus-within {
+  background: transparent !important;
+  color: var(--primary-violet) !important;
+}
+.foreign-nav-item.has-submenu:hover .foreign-nav-parent-link,
+.foreign-nav-item.has-submenu:focus-within .foreign-nav-parent-link {
+  background: transparent !important;
+  color: var(--primary-violet) !important;
+}
+
+</style>
+</head>
+</head><body>
+<header>
+<div class="header-inner">
+<a aria-label="OpenPay - главная страница" class="logo-container" href="index.html">
+<img alt="OpenPay Logo" class="logo-img" src="assets/mini_logo.png"/>
+<span class="logo-text">OpenPay</span>
+</a>
+<nav class="nav-links">
+<div class="foreign-nav-dropdown">
+<button aria-expanded="false" aria-haspopup="true" class="foreign-nav-trigger" type="button">Зарубежные карты <span aria-hidden="true" class="about-chevron"></span></button>
+<div class="foreign-nav-menu">
+<div class="foreign-nav-item has-submenu">
+<a class="foreign-nav-parent-link" href="/foreign-services">Оплата зарубежных сервисов</a><span aria-hidden="true" class="foreign-nav-sub-chevron"></span>
+<div class="foreign-nav-submenu">
+<a href="/neural-networks">Нейросети</a>
+<a href="/category-placeholder?name=AI-инструменты%20для%20программистов">AI-инструменты для программистов</a>
+<a href="/streamings">Стриминги</a>
+<a href="/apple-services">Сервисы Apple</a>
+<a href="/google-services">Сервисы Google</a>
+<a href="/chinese-services.html">Китайские сервисы</a>
+<a href="/advertising-cabinets.html">Рекламные кабинеты</a>
+<a href="/cloud-services-api.html">Облачные сервисы и API</a>
+</div>
+</div>
+<a class="foreign-nav-item" href="/virtual-cards.html">Виртуальные карты</a>
+</div>
+</div>
+<div class="about-dropdown">
+<a aria-haspopup="true" class="about-dropdown-toggle" href="about.html">О нас <span aria-hidden="true" class="about-chevron"></span></a>
+<div class="about-dropdown-menu"><a href="faq.html">Часто задаваемые вопросы</a><a href="contacts.html">Контакты</a><a href="#complaint">Жалоба директору</a></div>
+</div>
+<a href="/category-placeholder?name=Блог">Блог</a>
+</nav>
+<div class="header-actions">
+<button class="btn-outline">
+<img alt="Поддержка" class="btn-icon-img" src="assets/otdel_logo.png"/>
+<span>Отдел поддержки</span>
+</button>
+<button class="btn-outline">
+<img alt="Войти" class="btn-icon-img" src="assets/client_logo.png"/>
+<span>Войти</span>
+</button>
+<button class="btn-primary">Оформить карту</button>
+</div>
+</div>
+</header>
+<main class="policy-wrap"><div class="breadcrumbs"><a href="index.html">Главная</a> / Документы / Политика обработки cookie</div><article class="policy-card"><h1>Политика обработки файлов cookie в сервисе «OpenPay»</h1><p>Редакция от: 20 ноября 2026 года.</p><p>Оператор: [Укажи здесь название твоей организации, например: ИП Иванов Иван Иванович / ООО «ОупенПэй»], ИНН: [Твой ИНН], ОГРН/ОГРНИП: [Твой ОГРН], Адрес: [Юридический адрес].</p><p>Сайт: [Ссылка на сайт]</p><h2>1. ОБЩИЕ ПОЛОЖЕНИЯ</h2><p>1.1. Настоящая Политика обработки файлов cookie (далее - Политика) определяет порядок использования файлов cookie и аналогичных технологий (веб-маяки, пиксели, локальное хранилище браузера) на сайте, в личном кабинете и Telegram-боте сервиса «OpenPay» (далее - Сервис).</p><p>1.2. Используя Сервис, Пользователь соглашается с использованием файлов cookie в соответствии с настоящей Политикой. Если Пользователь не согласен с использованием cookie, он должен ограничить или отключить их в настройках своего браузера, либо прекратить использование Сервиса.</p><p>1.3. Настоящая Политика является неотъемлемой частью Политики обработки персональных данных и Пользовательского соглашения (Оферты) Сервиса.</p><h2>2. ЧТО ТАКОЕ ФАЙЛЫ COOKIE</h2><p>2.1. Файлы cookie - это небольшие текстовые файлы, которые сохраняются на устройстве Пользователя (компьютере, смартфоне, планшете) при посещении сайта или использовании веб-сервисов. Они позволяют Сервису «запоминать» действия и предпочтения Пользователя на протяжении определенного времени.</p><p>2.2. Cookie не являются вредоносными программами и не могут нанести вред устройству. Они не содержат конфиденциальной финансовой информации (например, номеров банковских карт или CVV-кодов).</p><h2>3. ЦЕЛИ ИСПОЛЬЗОВАНИЯ ФАЙЛОВ COOKIE</h2><p>3.1. Сервис «OpenPay» использует файлы cookie для следующих целей:</p><ul><li>Обеспечение работы сайта (Технические cookie): для авторизации Пользователя в личном кабинете, сохранения сессии, корректной работы корзины и форм подачи заявок.</li><li>Безопасность (Антифрод): для выявления подозрительной активности, защиты аккаунта от взлома и предотвращения мошеннических действий.</li><li>Аналитика и статистика (Аналитические cookie): для понимания того, как Пользователи взаимодействуют с сайтом (какие страницы посещают, сколько времени проводят), чтобы улучшать интерфейс и качество услуг.</li><li>Функциональность (Функциональные cookie): для запоминания выбранных Пользователем настроек (например, языка интерфейса, валюты отображения цен).</li><li>Маркетинг и ретаргетинг (Маркетинговые cookie): для показа релевантной рекламы Сервиса на других площадках (при наличии таковой).</li></ul><h2>4. КАТЕГОРИИ ИСПОЛЬЗУЕМЫХ COOKIE</h2><p>4.1. В зависимости от срока хранения и источника, Сервис использует следующие типы cookie:</p><ul><li>Сессионные cookie: хранятся в памяти устройства только во время работы в браузере и удаляются после закрытия вкладки.</li><li>Постоянные cookie: хранятся на устройстве в течение заданного срока (от нескольких дней до нескольких лет) или до их ручного удаления Пользователем.</li><li>Собственные cookie: устанавливаются непосредственно доменом сайта «OpenPay».</li><li>Сторонние cookie: устанавливаются сервисами третьих лиц (например, системами веб-аналитики, платежными шлюзами, виджетами социальных сетей), которые интегрированы на сайте.</li></ul><h2>5. ПЕРЕДАЧА ДАННЫХ ТРЕТЬИМ ЛИЦАМ</h2><p>5.1. При использовании сторонних cookie, данные о посещении сайта могут быть переданы следующим категориям получателей:</p><p>5.2. Telegram-бот «OpenPay» работает на платформе Telegram. Использование Пользователем мессенджера Telegram регулируется Политикой конфиденциальности и Правилами использования Telegram (Telegram LLC).</p><ul><li>Системы веб-аналитики: (например, Яндекс.Метрика, Google Analytics) для сбора обезличенной статистики.</li><li>Платежные партнеры и банки-эмитенты: в момент перехода на их страницы для прохождения 3D-Secure или верификации.</li><li>Сервисы поддержки: (чат-боты на сайте) для сохранения истории обращений.</li></ul><h2>6. УПРАВЛЕНИЕ ФАЙЛАМИ COOKIE</h2><p>6.1. Пользователь имеет возможность самостоятельно управлять файлами cookie. Большинство веб-браузеров по умолчанию принимают cookie, но Пользователь может изменить настройки своего браузера, чтобы отключить их или получать уведомления перед их сохранением.</p><p>6.2. Важное предупреждение: Если Пользователь отключит необходимые (технические) cookie, это может привести к некорректной работе Сервиса (например, невозможности войти в личный кабинет, загрузить документы для KYC или выпустить карту).</p><p>6.3. Инструкции по управлению cookie для популярных браузеров (Google Chrome, Safari, Mozilla Firefox, Yandex Browser) можно найти в разделах «Настройки» или «Справка» соответствующего браузера.</p><h2>7. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ</h2><p>7.1. Оператор вправе вносить изменения в настоящую Политику. Актуальная версия всегда размещена на Сайте Сервиса.</p><p>7.2. Продолжение использования Сервиса после публикации новой редакции Политики означает согласие Пользователя с внесенными изменениями.</p><p>7.3. Если у Пользователя возникли вопросы по поводу использования файлов cookie, он может обратиться в Отдел поддержки Сервиса по адресу: [Укажи email поддержки].</p></article></main>
+<footer class="openpay-footer" id="contacts" aria-label="Информация об OpenPay">
+  <div class="openpay-footer-main">
+    <div class="openpay-footer-company-column">
+      <a href="index.html" aria-label="OpenPay - главная страница"><img class="openpay-footer-logo" src="assets/openpay_logo_name.png" alt="OpenPay"></a>
+      <p class="openpay-footer-description">Современные платёжные решения для удобной оплаты зарубежных сервисов и покупок по всему миру.</p>
+      <div class="openpay-footer-company">
+        <p>Общество с ограниченной<br>ответственностью «Название»</p>
+        <p>ИНН: 11111111</p><p>КПП: 111111111</p><p>ОГРН/ОГРНИП: 11111111111</p>
+      </div>
+    </div>
+    <div class="openpay-footer-links" aria-label="Разделы сайта">
+      <span class="footer-link-heading">Виртуальные карты</span>
+      <span>Карты для оплаты в Европе</span><span>Оплата зарубежных сервисов</span><span>Зарубежные карты</span><span>Оплата за границей</span>
+      <span class="footer-link-gap" aria-hidden="true"></span>
+      <span>Поддержка</span><span>Блог</span>
+      <a href="about.html">О нас</a><a href="faq.html">Часто задаваемые вопросы</a>
+      <a href="index.html#complaint">Жалоба директору</a><a href="contacts.html">Контакты</a>
+    </div>
+    <div class="openpay-footer-visual">
+      <a class="openpay-footer-cta" href="index.html">Выпустить виртуальную карту</a>
+      <img class="openpay-footer-character" src="assets/Асоциативный персонаж OpenPay.png" alt="Персонаж OpenPay" loading="lazy">
+      <div class="openpay-footer-socials" aria-label="Социальные сети">
+        <span aria-label="VK"><img src="assets/vk_logo.png" alt="VK"></span>
+        <span aria-label="Telegram"><img src="assets/telegram_logo.png" alt="Telegram"></span>
+        <span aria-label="TikTok"><img src="assets/tik_tok.png" alt="TikTok"></span>
+      </div>
+    </div>
+  </div>
+  <div class="openpay-footer-bottom">
+    <nav class="openpay-footer-legal" aria-label="Документы">
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="offer.html">Условия пользования</a>
+      <a href="consent.html">Согласие на обработку данных</a>
+      <a href="cookie.html">Политика обработки cookie</a>
+    </nav>
+    <p class="openpay-footer-copyright">© 2026 «OpenPay»</p>
+  </div>
+</footer>
+<script src="/static/js/auth.js" defer></script>
+</body></html>

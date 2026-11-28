@@ -1,0 +1,70 @@
+/* Общие стили подвала OpenPay для всех страниц сайта */
+.openpay-footer {
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+  margin: 24px 16px 16px;
+  padding: 64px max(40px, calc((100vw - 1500px) / 2)) 28px;
+  color: #fff;
+  background: linear-gradient(125deg, #321078 0%, #252080 48%, #075bd7 100%);
+  border-radius: 30px 30px 0 0;
+}
+.openpay-footer::before {
+  content: ""; position: absolute; width: 620px; height: 620px;
+  right: 8%; top: 8%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(95, 137, 255, .34), transparent 68%);
+}
+.openpay-footer a { color: inherit; text-decoration: none; }
+.openpay-footer-main {
+  position: relative; z-index: 1; display: grid;
+  grid-template-columns: minmax(230px, 1.05fr) minmax(220px, .9fr) minmax(320px, 1.2fr);
+  gap: clamp(30px, 4vw, 76px); align-items: start; max-width: 1500px; margin: 0 auto;
+}
+.openpay-footer-logo { display: block; width: 205px; max-width: 100%; height: auto; object-fit: contain; object-position: left center; margin-bottom: 30px; }
+.openpay-footer-description { max-width: 310px; margin-bottom: 46px; color: rgba(255,255,255,.88); font-size: 15px; line-height: 1.55; }
+.openpay-footer-company { font-size: 15px; line-height: 1.55; color: rgba(255,255,255,.94); }
+.openpay-footer-company p { margin: 0 0 10px; }
+.openpay-footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding-top: 4px; font-size: 15px; line-height: 1.35; }
+.openpay-footer-links .footer-link-heading { margin-bottom: 1px; font-weight: 600; }
+.openpay-footer-links .footer-link-gap { height: 14px; }
+.openpay-footer-links a { transition: color .2s ease, opacity .2s ease; }
+.openpay-footer-links a:hover { color: #b9c7ff; }
+ .openpay-footer-visual { position: relative; min-height: 660px; display: flex; align-items: flex-end; justify-content: center; padding-top: 66px; }
+.openpay-footer-character { position: relative; z-index: 1; display: block; width: 150%; max-width: none; max-height: 660px; object-fit: contain; object-position: center bottom; transform: translateX(-100px); filter: drop-shadow(0 22px 38px rgba(0,0,0,.2)); }
+.openpay-footer-socials { position: absolute; z-index: 2; right: -20px; bottom: 24px; display: flex; gap: 16px; }
+.openpay-footer-socials span { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: transparent; overflow: visible; }
+.openpay-footer-socials img { width: 57px; height: 57px; object-fit: contain; }
+.openpay-footer-socials span:nth-child(1), .openpay-footer-socials span:nth-child(2) { background: transparent; overflow: visible; }
+.openpay-footer-socials span:nth-child(1) { transform: translateX(38px); }
+.openpay-footer-socials span:nth-child(2) { transform: translateY(-20px); }
+.openpay-footer-socials span:nth-child(2) img { width: 104.448px; height: 104.448px; }
+.openpay-footer-cta { position: absolute; z-index: 3; top: 0; left: calc(50% - 40px); transform: translateX(-70%); display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; border-radius: 999px; color: #fff; background: linear-gradient(100deg, #7C3AED 0%, #2563EB 100%); box-shadow: 0 8px 24px rgba(0,0,0,.2); font: 600 15px/1.2 Inter, sans-serif; white-space: nowrap; }
+.openpay-footer-bottom { position: relative; z-index: 1; max-width: 1500px; margin: 42px auto 0; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.2); }
+.openpay-footer-legal { display: flex; flex-wrap: wrap; gap: 12px 24px; color: rgba(255,255,255,.62); font-size: 13px; line-height: 1.5; }
+.openpay-footer-copyright { margin-top: 30px; font-size: 13px; font-weight: 600; color: #fff; }
+@media (max-width: 900px) {
+  .openpay-footer { padding: 48px 32px 24px; }
+  .openpay-footer-main { grid-template-columns: 1fr 1fr; }
+  .openpay-footer-visual { grid-column: 1 / -1; min-height: 450px; }
+  .openpay-footer-character { max-height: 510px; width: 150%; }
+  .openpay-footer-socials { right: calc(4% - 20px); bottom: 18px; }
+  .openpay-footer-socials span { width: 56px; height: 56px; }
+  .openpay-footer-socials img { width: 49.5px; height: 49.5px; }
+  .openpay-footer-socials span:nth-child(2) img { width: 90.624px; height: 90.624px; }
+}
+@media (max-width: 560px) {
+  .openpay-footer { margin: 12px 8px 8px; padding: 38px 22px 22px; border-radius: 22px 22px 0 0; }
+  .openpay-footer-main { grid-template-columns: 1fr; gap: 34px; }
+  .openpay-footer-logo { width: 180px; margin-bottom: 22px; }
+  .openpay-footer-description { margin-bottom: 26px; }
+  .openpay-footer-links { gap: 11px; }
+  .openpay-footer-visual { min-height: 390px; }
+  .openpay-footer-character { width: 150%; max-height: 435px; }
+  .openpay-footer-socials { right: -20px; bottom: 10px; gap: 10px; }
+  .openpay-footer-socials span { width: 48px; height: 48px; }
+  .openpay-footer-socials img { width: 43.5px; height: 43.5px; }
+  .openpay-footer-socials span:nth-child(2) img { width: 79.872px; height: 79.872px; }
+  .openpay-footer-cta { min-height: 46px; padding: 0 18px; font-size: 13px; }
+  .openpay-footer-bottom { margin-top: 28px; }
+  .openpay-footer-legal { gap: 10px 16px; font-size: 12px; }
+}
