@@ -101,7 +101,7 @@ def has_admin_permission(user, permission):
         return True
     role_permissions = {
         'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations'},
-        'support': {'dashboard', 'users', 'support', 'errors'},
+        'support': {'dashboard', 'support', 'errors'},
         'analyst': {'dashboard', 'audit', 'errors', 'registrations'},
     }
     with db() as conn:
