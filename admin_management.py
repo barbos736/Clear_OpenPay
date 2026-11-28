@@ -335,8 +335,8 @@ def register_admin_routes(app, db, current_user, configured_admin_emails):
             target = conn.execute('SELECT id,email,username,account_status FROM users WHERE id=?', (user_id,)).fetchone()
             if not target:
                 return jsonify({'error': 'Пользователь не найден.'}), 404
-            if target['email'].casefold() in configured_admin_emails():
-                return jsonify({'error': 'Нельзя блокировать главного администратора.'}), 403
+            if is_root({'email': target['email']}) or admin_role({'id': target['id'], 'email': target['email']}):
+                return jsonify({'error': 'Нельзя блокировать аккаунт администратора.'}), 403
             conn.execute('''UPDATE users SET account_status=?,blocked_at=?,
                 blocked_reason=? WHERE id=?''',
                 (status, datetime.utcnow().isoformat(timespec='seconds') if status == 'blocked' else None,
