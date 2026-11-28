@@ -2,15 +2,15 @@
 
 Запуск: python seed_test_users.py
 Пароли сохраняются в БД только в виде хешей.
-Главный администратор: OPENPAY_ADMIN_EMAILS=admin.test@openpay.local
+Главный администратор: OPENPAY_ADMIN_EMAILS=root.admin@openpay.local
 """
 from werkzeug.security import generate_password_hash
 from database import db, init_db
 
 TEST_PASSWORD = 'OpenPayDemo2026!'
 TEST_USERS = (
-    ('admin.test@openpay.local', 'Главный администратор OpenPay', 'superadmin'),
-    ('support.test@openpay.local', 'Администратор поддержки', 'support'),
+    ('root.admin@openpay.local', 'Главный администратор OpenPay', 'superadmin'),
+    ('admin.test@openpay.local', 'Администратор поддержки', 'support'),
     ('user.test@openpay.local', 'Тестовый пользователь', None),
 )
 
@@ -42,7 +42,7 @@ def main():
                 conn.execute('DELETE FROM admin_accounts WHERE user_id=?', (user_id,))
             print(f'{email}: {action}; роль: {role or "пользователь"}')
     print('Пароль для всех трёх аккаунтов:', TEST_PASSWORD)
-    print('PowerShell перед запуском приложения: $env:OPENPAY_ADMIN_EMAILS="admin.test@openpay.local"')
+    print('PowerShell перед запуском приложения: $env:OPENPAY_ADMIN_EMAILS="root.admin@openpay.local"')
     print('Затем: python app.py')
 
 
