@@ -166,15 +166,17 @@ def support_ticket_reply(ticket_id):
         return jsonify({'error': 'Напишите сообщение или прикрепите файл.'}), 400
     if len(body) > 5000:
         return jsonify({'error': 'Сообщение не должно превышать 5000 символов.'}), 400
-    try:
-        attachment_path, attachment_name = save_support_attachment(request.files.get('attachment'))
-    except ValueError as exc:
-        return jsonify({'error': str(exc)}), 400
     with db() as conn:
         ticket = conn.execute('SELECT id,status FROM support_tickets WHERE id=? AND user_id=?',
                               (ticket_id, user['id'])).fetchone()
         if not ticket:
             return jsonify({'error': 'Обращение не найдено.'}), 404
+        if ticket['status'] == 'Закрыто':
+            return jsonify({'error': 'Обращение закрыто. Отправка сообщений недоступна, пока поддержка не возобновит его.'}), 409
+        try:
+            attachment_path, attachment_name = save_support_attachment(request.files.get('attachment'))
+        except ValueError as exc:
+            return jsonify({'error': str(exc)}), 400
         conn.execute('''INSERT INTO support_messages
             (ticket_id,sender_user_id,is_internal,body,attachment_path,attachment_name)
             VALUES(?,?,0,?,?,?)''',
@@ -280,14 +282,16 @@ def admin_support_reply(ticket_id):
         return jsonify({'error': 'Напишите сообщение или прикрепите файл.'}), 400
     if len(body) > 5000:
         return jsonify({'error': 'Сообщение не должно превышать 5000 символов.'}), 400
-    try:
-        attachment_path, attachment_name = save_support_attachment(request.files.get('attachment'))
-    except ValueError as exc:
-        return jsonify({'error': str(exc)}), 400
     with db() as conn:
-        ticket = conn.execute('SELECT id,user_id FROM support_tickets WHERE id=?', (ticket_id,)).fetchone()
+        ticket = conn.execute('SELECT id,user_id,status FROM support_tickets WHERE id=?', (ticket_id,)).fetchone()
         if not ticket:
             return jsonify({'error': 'Обращение не найдено.'}), 404
+        if ticket['status'] == 'Закрыто':
+            return jsonify({'error': 'Обращение закрыто. Смените его статус, чтобы возобновить переписку.'}), 409
+        try:
+            attachment_path, attachment_name = save_support_attachment(request.files.get('attachment'))
+        except ValueError as exc:
+            return jsonify({'error': str(exc)}), 400
         conn.execute('''INSERT INTO support_messages
             (ticket_id,sender_user_id,is_internal,body,attachment_path,attachment_name)
             VALUES(?,?,?,?,?,?)''',
@@ -340,14 +344,14 @@ def admin_support_manage_ticket(ticket_id):
             (status, priority, assigned_to, ticket_id))
         if old['status'] != status:
             add_support_event(conn, ticket_id, user['id'], 'status_changed', f"{old['status']} → {status}")
+            conn.execute('INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)',
+                         (old['user_id'], 'Изменён статус обращения',
+                          f"Обращение OP-{ticket_id:06d}: статус изменён с «{old['status']}» на «{status}»."))
         if old['priority'] != priority:
             add_support_event(conn, ticket_id, user['id'], 'priority_changed', f"{old['priority']} → {priority}")
         if old['assigned_to'] != assigned_to:
             add_support_event(conn, ticket_id, user['id'], 'assigned', f'Ответственный ID: {assigned_to or "не назначен"}')
-        if status == 'Решено' and old['status'] != 'Решено':
-            conn.execute('INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)',
-                         (old['user_id'], 'Обращение решено', f'Обращение OP-{ticket_id:06d} отмечено как решённое.'))
-    return jsonify({'ok': True})
+remove duplicate solved notification    return jsonify({'ok': True})
 
 
 @app.get('/')
