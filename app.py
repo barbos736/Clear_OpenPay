@@ -770,7 +770,7 @@ def static_pages(filename):
             or any(part in blocked_parts for part in relative.parts)
             or (len(relative.parts) == 1 and relative.name in private_templates)
             or any(part.startswith('.') for part in relative.parts)):
-        return ('Not found', 404)
+        return render_template('404.html'), 404
     return send_from_directory(BASE, relative.as_posix())
 
 register_admin_routes(app, db, current_user, configured_admin_emails)
