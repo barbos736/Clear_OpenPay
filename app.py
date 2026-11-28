@@ -344,7 +344,11 @@ def admin_support_ticket_detail(ticket_id):
         customer_id = row['customer_id']
         card_count = conn.execute('SELECT COUNT(*) FROM cards WHERE user_id=?', (customer_id,)).fetchone()[0]
         ticket_count = conn.execute('SELECT COUNT(*) FROM support_tickets WHERE user_id=?', (customer_id,)).fetchone()[0]
+        events = [dict(item) for item in conn.execute("""SELECT e.*,u.username AS actor_name
+            FROM support_events e JOIN users u ON u.id=e.actor_user_id
+            WHERE e.ticket_id=? ORDER BY e.id DESC LIMIT 25""", (ticket_id,)).fetchall()]
     return jsonify({'ticket': dict(row), 'messages': support_messages_for(ticket_id, True),
+                    'events': events,
                     'customer': {'id': customer_id, 'cards': card_count, 'tickets': ticket_count,
                                  'created_at': row['user_created_at']}})
 
