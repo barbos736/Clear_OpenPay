@@ -429,7 +429,10 @@ def register_admin_routes(app, db, current_user, configured_admin_emails):
 
     @app.context_processor
     def inject_admin_navigation():
-        user = current_user()
+        try:
+            user = current_user()
+        except Exception:
+            return {}
         if not user:
             return {}
         role = admin_role(user)
