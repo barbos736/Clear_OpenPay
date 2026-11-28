@@ -85,7 +85,7 @@ function activateAccountTab(name){
   if(name==='support')supportLoadTickets();
 }
 tabs.forEach(t=>t.addEventListener('click',()=>activateAccountTab(t.dataset.tab)));
-if(new URLSearchParams(location.search).get('tab')==='support')activateAccountTab('support');
+
 document.getElementById('logoutButton').addEventListener('click',async()=>{const b=document.getElementById('logoutButton');b.disabled=true;try{const r=await fetch('/api/logout',{method:'POST',credentials:'same-origin'});if(!r.ok)throw new Error();location.replace('/')}catch(e){document.getElementById('logoutStatus').textContent='Не удалось выйти. Попробуйте ещё раз.';b.disabled=false}});
 const topupForm=document.getElementById('topupForm');if(topupForm)topupForm.addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('topupStatus');s.textContent='';try{const r=await fetch('/api/topup',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({card_id:topupForm.card_id.value,amount:topupForm.amount.value,currency:topupForm.currency.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Ошибка пополнения');location.reload()}catch(err){s.textContent=err.message}});
 document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('profileStatus');s.textContent='';try{const r=await fetch('/api/profile',{method:'POST',body:new FormData(e.currentTarget),credentials:'same-origin'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить профиль');location.reload()}catch(err){s.textContent=err.message}});
@@ -111,5 +111,6 @@ document.getElementById('supportCreateCancel').addEventListener('click',()=>{doc
 document.getElementById('supportCreateModal').addEventListener('click',e=>{if(e.target.id==='supportCreateModal')e.currentTarget.hidden=true});
 document.getElementById('supportCreateForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),err=document.getElementById('supportCreateError');err.textContent='';button.disabled=true;try{const data=await supportApi('/api/support/tickets',{method:'POST',body:new FormData(form)});form.reset();document.getElementById('supportCreateModal').hidden=true;await supportLoadTickets(data.ticket_id); }catch(error){err.textContent=error.message}finally{button.disabled=false}});
 document.getElementById('supportReplyForm').addEventListener('submit',async e=>{e.preventDefault();if(!activeSupportTicket)return;const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),err=document.getElementById('supportReplyError');err.textContent='';button.disabled=true;try{await supportApi('/api/support/tickets/'+activeSupportTicket+'/messages',{method:'POST',body:new FormData(form)});form.reset();await supportLoadTickets(activeSupportTicket)}catch(error){err.textContent=error.message}finally{button.disabled=false}});
+if(new URLSearchParams(location.search).get('tab')==='support')activateAccountTab('support');
 
 </script></body></html>
