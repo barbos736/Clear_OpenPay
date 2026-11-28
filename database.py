@@ -36,7 +36,7 @@ def init_db():
             index_path = BASE / 'index.html'
             if index_path.is_file():
                 html = index_path.read_text(encoding='utf-8')
-                match = re.search(r'const openpayDirectoryData\s*=\s*(\[.*?\]);', html, re.S)
+                match = re.search(r'(?:const|let) openpayDirectoryData\s*=\s*(\[.*?\]);', html, re.S)
                 if match:
                     try:
                         items = json.loads(match.group(1))
