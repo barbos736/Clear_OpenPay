@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     currency TEXT NOT NULL DEFAULT 'USD',
     status TEXT NOT NULL DEFAULT 'Выполнено',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    payment_order_id INTEGER,
     FOREIGN KEY(user_id) REFERENCES users(id)
 );
 
@@ -163,3 +164,36 @@ CREATE TABLE IF NOT EXISTS admin_error_log (
 );
 CREATE INDEX IF NOT EXISTS idx_admin_errors_created ON admin_error_log(created_at DESC);
 
+
+
+-- Заказы и этапы прохождения платёжной воронки (демонстрационный контур).
+CREATE TABLE IF NOT EXISTS payment_orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    public_id TEXT UNIQUE,
+    user_id INTEGER NOT NULL,
+    order_type TEXT NOT NULL,
+    description TEXT NOT NULL,
+    amount REAL NOT NULL DEFAULT 0,
+    currency TEXT NOT NULL DEFAULT 'RUB',
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_payment_orders_created ON payment_orders(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_payment_orders_status ON payment_orders(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON payment_orders(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS payment_order_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    event_name TEXT NOT NULL,
+    details TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(order_id) REFERENCES payment_orders(id) ON DELETE CASCADE,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_payment_order_events_order ON payment_order_events(order_id, created_at);
