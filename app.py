@@ -176,7 +176,7 @@ def admin_users_page():
     if not user:
         return redirect('/auth?next=%2Fadmin%2Fusers')
     if not has_admin_permission(user, 'users'):
-        return ('<h1>Доступ запрещён</h1><p>Адрес этого аккаунта не включён в OPENPAY_ADMIN_EMAILS.</p>', 403)
+        return render_template('403.html'), 403
     return render_template('admin_users.html', user=user)
 
 
@@ -292,7 +292,7 @@ def admin_support_page():
     if not user:
         return redirect('/auth?next=%2Fadmin%2Fsupport')
     if not has_admin_permission(user, 'support'):
-        return ('<h1>Доступ запрещён</h1><p>Адрес этого аккаунта не включён в OPENPAY_ADMIN_EMAILS.</p><p><a href="/account">Вернуться в личный кабинет</a></p>', 403)
+        return render_template('403.html'), 403
     return render_template('admin_support.html', user=user)
 
 
@@ -530,8 +530,8 @@ def admin_support_manage_ticket(ticket_id):
         except (TypeError, ValueError):
             return jsonify({'error': 'Некорректный ответственный.'}), 400
         with db() as conn:
-            assigned = conn.execute('SELECT email FROM users WHERE id=?', (assigned_to,)).fetchone()
-        if not assigned or assigned['email'].casefold() not in configured_admin_emails():
+            assigned = conn.execute('SELECT id,email FROM users WHERE id=?', (assigned_to,)).fetchone()
+        if not assigned or not is_admin_user(dict(assigned)):
             return jsonify({'error': 'Ответственный должен быть администратором OpenPay.'}), 400
     with db() as conn:
         old = conn.execute('SELECT status,priority,assigned_to,user_id FROM support_tickets WHERE id=?',
@@ -755,7 +755,7 @@ def static_pages(filename):
     try:
         relative = target.relative_to(BASE.resolve())
     except ValueError:
-        return ('Not found', 404)
+        return render_template('404.html'), 404
     public_extensions = {
         '.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.avif',
         '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf'
