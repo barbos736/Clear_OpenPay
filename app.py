@@ -161,22 +161,22 @@ def admin_user_detail(user_id):
             balance_usd,balance_eur,created_at FROM cards WHERE user_id=? ORDER BY id DESC""",
             (user_id,)).fetchall()]
         transactions = [dict(item) for item in conn.execute("""SELECT id,user_id,kind,description,amount,
-            currency,status,card_id,created_at FROM transactions WHERE user_id=? ORDER BY id DESC LIMIT 200""",
+            currency,status,card_id,created_at FROM transactions WHERE user_id=? ORDER BY id DESC""",
             (user_id,)).fetchall()]
         notifications = [dict(item) for item in conn.execute("""SELECT id,title,body,is_read,created_at
-            FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 100""", (user_id,)).fetchall()]
+            FROM notifications WHERE user_id=? ORDER BY id DESC""", (user_id,)).fetchall()]
         tickets = [dict(item) for item in conn.execute("""SELECT id,public_id,subject,category,priority,status,
             assigned_to,created_at,updated_at,resolved_at FROM support_tickets
             WHERE user_id=? ORDER BY updated_at DESC LIMIT 100""", (user_id,)).fetchall()]
         messages = [dict(item) for item in conn.execute("""SELECT m.id,m.ticket_id,m.sender_user_id,m.is_internal,
             m.body,m.attachment_name,m.created_at,t.public_id,t.subject,u.username AS sender_name
             FROM support_messages m JOIN support_tickets t ON t.id=m.ticket_id
-            JOIN users u ON u.id=m.sender_user_id WHERE t.user_id=? ORDER BY m.id DESC LIMIT 200""",
+            JOIN users u ON u.id=m.sender_user_id WHERE t.user_id=? ORDER BY m.id DESC""",
             (user_id,)).fetchall()]
         events = [dict(item) for item in conn.execute("""SELECT e.id,e.ticket_id,e.event_type,e.details,e.created_at,
             t.public_id,t.subject,u.username AS actor_name FROM support_events e
             JOIN support_tickets t ON t.id=e.ticket_id JOIN users u ON u.id=e.actor_user_id
-            WHERE t.user_id=? ORDER BY e.id DESC LIMIT 200""", (user_id,)).fetchall()]
+            WHERE t.user_id=? ORDER BY e.id DESC""", (user_id,)).fetchall()]
     history = []
     for item in transactions:
         history.append({'type': 'transaction', 'created_at': item['created_at'],
@@ -199,7 +199,7 @@ def admin_user_detail(user_id):
     history.sort(key=lambda item: item['created_at'] or '', reverse=True)
     return jsonify({'user': customer, 'cards': cards, 'transactions': transactions,
                     'notifications': notifications, 'tickets': tickets,
-                    'messages': messages, 'events': events, 'history': history[:500]})
+                    'messages': messages, 'events': events, 'history': history})
 
 
 @app.get('/admin/support')
