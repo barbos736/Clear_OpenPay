@@ -667,6 +667,8 @@ def issue_test_card():
         elif order['status'] == 'completed':
             session.pop('pending_card_order_id', None)
             return jsonify({'ok': True, 'redirect': '/account', 'order_number': order['public_id']})
+        elif order['status'] in ('failed', 'cancelled'):
+            return jsonify({'error': 'Этот заказ завершён. Обновите страницу оформления, чтобы создать новый заказ.'}), 409
         conn.execute("UPDATE payment_orders SET status='processing',updated_at=CURRENT_TIMESTAMP WHERE id=?", (order_id,))
         conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
                      (order_id, user['id'], 'processing', 'Заказ принят в обработку'))
