@@ -132,10 +132,11 @@ def add_support_event(conn, ticket_id, actor_id, event_type, details=''):
         actor = conn.execute('SELECT email FROM users WHERE id=?', (actor_id,)).fetchone()
         if actor:
             conn.execute('''INSERT INTO admin_audit_log
-                (actor_user_id,actor_email,action,target_type,target_id,details)
-                VALUES(?,?,?,?,?,?)''',
+                (actor_user_id,actor_email,action,target_type,target_id,details,ip_address)
+                VALUES(?,?,?,?,?,?,?)''',
                 (actor_id, actor['email'], 'support.' + event_type, 'support_ticket',
-                 str(ticket_id), details[:2000]))
+                 str(ticket_id), details[:2000],
+                 (request.headers.get('X-Forwarded-For', request.remote_addr) or '')[:100]))
 
 
 def support_messages_for(ticket_id, include_internal=False):
