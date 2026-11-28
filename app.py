@@ -643,7 +643,9 @@ def card_order_page():
             conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
                          (order_id, user['id'], 'started', 'Пользователь открыл оформление карты'))
             session['pending_card_order_id'] = order_id
-    return render_template('card_order.html', user=user)
+        order = conn.execute('SELECT * FROM payment_orders WHERE id=? AND user_id=?',
+                             (order_id, user['id'])).fetchone()
+    return render_template('card_order.html', user=user, order=dict(order))
 
 @app.post('/api/cards/issue')
 def issue_test_card():
