@@ -128,6 +128,14 @@ def add_support_event(conn, ticket_id, actor_id, event_type, details=''):
         'INSERT INTO support_events(ticket_id,actor_user_id,event_type,details) VALUES(?,?,?,?)',
         (ticket_id, actor_id, event_type, details[:500])
     )
+    if event_type in ('admin_reply', 'internal_note', 'status_changed', 'priority_changed', 'assigned'):
+        actor = conn.execute('SELECT email FROM users WHERE id=?', (actor_id,)).fetchone()
+        if actor:
+            conn.execute('''INSERT INTO admin_audit_log
+                (actor_user_id,actor_email,action,target_type,target_id,details)
+                VALUES(?,?,?,?,?,?)''',
+                (actor_id, actor['email'], 'support.' + event_type, 'support_ticket',
+                 str(ticket_id), details[:2000]))
 
 
 def support_messages_for(ticket_id, include_internal=False):
@@ -211,7 +219,7 @@ def admin_users_list():
         params.extend([search, like, like])
     with db() as conn:
         total = conn.execute('SELECT COUNT(*)' + where, params).fetchone()[0]
-        sql = f"""SELECT u.id,u.email,u.username,u.balance_usd,u.balance_eur,u.avatar_path,u.created_at,
+        sql = f"""SELECT u.id,u.email,u.username,u.balance_usd,u.balance_eur,u.avatar_path,u.created_at,u.account_status,
             (SELECT COUNT(*) FROM cards c WHERE c.user_id=u.id) AS cards_count,
             (SELECT COUNT(*) FROM transactions t WHERE t.user_id=u.id) AS transactions_count,
             (SELECT COUNT(*) FROM support_tickets st WHERE st.user_id=u.id) AS tickets_count,
@@ -397,14 +405,12 @@ def admin_support_meta():
     user = current_user()
     if not user or not has_admin_permission(user, 'support'):
         return jsonify({'error': 'Недостаточно прав.'}), 403
-    emails = sorted(configured_admin_emails())
-    admins = []
-    if emails:
-        placeholders = ','.join('?' for _ in emails)
-        with db() as conn:
-            admins = [dict(row) for row in conn.execute(
-                f'SELECT id,username,email FROM users WHERE lower(email) IN ({placeholders}) ORDER BY username',
-                emails).fetchall()]
+    with db() as conn:
+        admins = [dict(row) for row in conn.execute('''SELECT u.id,u.username,u.email FROM users u
+            WHERE lower(u.email) IN (SELECT lower(value) FROM json_each(?))
+               OR u.id IN (SELECT user_id FROM admin_accounts WHERE is_active=1)
+            ORDER BY u.username''',
+            ('[' + ','.join('"' + x.replace('"', '') + '"' for x in configured_admin_emails()) + ']')).fetchall()]
     return jsonify({'admins': admins, 'current_admin_id': user['id']})
 
 
