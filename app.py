@@ -529,8 +529,6 @@ def register():
 @app.post('/api/login')
 def login():
     data = request.get_json(silent=True) or {}
-    if data.get('consent') is not True:
-        return jsonify({'error': 'Подтвердите ознакомление с документами.'}), 400
     email = str(data.get('email', '')).strip().lower()
     password = str(data.get('password', ''))
     with db() as conn:
