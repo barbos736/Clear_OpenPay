@@ -100,8 +100,8 @@ def has_admin_permission(user, permission):
     if user.get('email', '').casefold() in configured_admin_emails():
         return True
     role_permissions = {
-        'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations'},
-        'support': {'dashboard', 'support', 'errors'},
+        'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations', 'orders'},
+        'support': {'dashboard', 'support', 'errors', 'orders'},
         'analyst': {'dashboard', 'audit', 'errors', 'registrations'},
     }
     with db() as conn:
@@ -612,7 +612,11 @@ def account_page():
         return redirect('/auth?next=%2Faccount')
     with db() as conn:
         cards = [dict(row) for row in conn.execute('SELECT * FROM cards WHERE user_id=? ORDER BY id ASC', (user['id'],)).fetchall()]
-        transactions = [dict(row) for row in conn.execute('SELECT t.*, (SELECT COUNT(*) FROM cards c2 WHERE c2.user_id=t.user_id AND c2.id<=t.card_id) AS card_number FROM transactions t WHERE t.user_id=? ORDER BY t.id DESC LIMIT 50', (user['id'],)).fetchall()]
+        transactions = [dict(row) for row in conn.execute('''SELECT t.*,
+            (SELECT COUNT(*) FROM cards c2 WHERE c2.user_id=t.user_id AND c2.id<=t.card_id) AS card_number,
+            p.public_id AS order_number,p.status AS payment_status
+            FROM transactions t LEFT JOIN payment_orders p ON p.id=t.payment_order_id
+            WHERE t.user_id=? ORDER BY t.id DESC LIMIT 50''', (user['id'],)).fetchall()]
         notifications = [dict(row) for row in conn.execute('SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 50', (user['id'],)).fetchall()]
     return render_template('account.html', user=user, cards=cards, transactions=transactions, notifications=notifications, is_admin=is_admin_user(user))
 
@@ -621,6 +625,20 @@ def card_order_page():
     user = current_user()
     if not user:
         return redirect('/auth?next=%2Fcard-order')
+    with db() as conn:
+        order_id = session.get('pending_card_order_id')
+        order = conn.execute("SELECT id,status FROM payment_orders WHERE id=? AND user_id=? AND order_type='card_issue'",
+                             (order_id, user['id'])).fetchone() if order_id else None
+        if not order or order['status'] in ('completed', 'failed', 'cancelled'):
+            cur = conn.execute('''INSERT INTO payment_orders(user_id,order_type,description,amount,currency,status)
+                VALUES(?,?,?,?,?,'pending')''',
+                (user['id'], 'card_issue', 'Выпуск виртуальной карты', 490, 'RUB'))
+            order_id = cur.lastrowid
+            public_id = f'OP-ORD-{order_id:08d}'
+            conn.execute('UPDATE payment_orders SET public_id=? WHERE id=?', (public_id, order_id))
+            conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
+                         (order_id, user['id'], 'started', 'Пользователь открыл оформление карты'))
+            session['pending_card_order_id'] = order_id
     return render_template('card_order.html', user=user)
 
 @app.post('/api/cards/issue')
@@ -628,12 +646,36 @@ def issue_test_card():
     user = current_user()
     if not user:
         return jsonify({'error': 'Для оформления карты войдите в аккаунт.'}), 401
+    order_id = session.get('pending_card_order_id')
     masked = '•••• •••• •••• ' + str(secrets.randbelow(9000) + 1000)
     with db() as conn:
+        order = conn.execute("SELECT * FROM payment_orders WHERE id=? AND user_id=? AND order_type='card_issue'",
+                             (order_id, user['id'])).fetchone() if order_id else None
+        if not order:
+            cur_order = conn.execute('''INSERT INTO payment_orders(user_id,order_type,description,amount,currency,status)
+                VALUES(?,?,?,?,?,'pending')''',
+                (user['id'], 'card_issue', 'Выпуск виртуальной карты', 490, 'RUB'))
+            order_id = cur_order.lastrowid
+            conn.execute('UPDATE payment_orders SET public_id=? WHERE id=?',
+                         (f'OP-ORD-{order_id:08d}', order_id))
+            conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
+                         (order_id, user['id'], 'started', 'Заказ создан при подтверждении выпуска'))
+        elif order['status'] == 'completed':
+            session.pop('pending_card_order_id', None)
+            return jsonify({'ok': True, 'redirect': '/account', 'order_number': order['public_id']})
+        conn.execute("UPDATE payment_orders SET status='processing',updated_at=CURRENT_TIMESTAMP WHERE id=?", (order_id,))
+        conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
+                     (order_id, user['id'], 'processing', 'Заказ принят в обработку'))
         cur = conn.execute('INSERT INTO cards(user_id,masked_number) VALUES(?,?)', (user['id'], masked))
-        conn.execute('INSERT INTO transactions(user_id,kind,description,amount,currency,status,card_id) VALUES(?,?,?,?,?,?,?)',
-                     (user['id'], 'card_issue', 'Выпуск виртуальной карты', 490, 'RUB', 'Выполнено', cur.lastrowid))
-    return jsonify({'ok': True, 'card_id': cur.lastrowid, 'redirect': '/account'})
+        conn.execute('''INSERT INTO transactions(user_id,kind,description,amount,currency,status,card_id,payment_order_id)
+            VALUES(?,?,?,?,?,?,?,?)''',
+            (user['id'], 'card_issue', 'Выпуск виртуальной карты', 490, 'RUB', 'Выполнено', cur.lastrowid, order_id))
+        conn.execute("UPDATE payment_orders SET status='completed',updated_at=CURRENT_TIMESTAMP,completed_at=CURRENT_TIMESTAMP WHERE id=?", (order_id,))
+        conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
+                     (order_id, user['id'], 'completed', 'Виртуальная карта создана в тестовом режиме'))
+        order_number = conn.execute('SELECT public_id FROM payment_orders WHERE id=?', (order_id,)).fetchone()['public_id']
+    session.pop('pending_card_order_id', None)
+    return jsonify({'ok': True, 'card_id': cur.lastrowid, 'redirect': '/account', 'order_number': order_number})
 
 @app.post('/api/topup')
 def topup():
@@ -654,11 +696,25 @@ def topup():
         card = conn.execute('SELECT id FROM cards WHERE id=? AND user_id=?', (card_id, user['id'])).fetchone()
         if not card:
             return jsonify({'error': 'Выберите карту, принадлежащую вашему аккаунту.'}), 404
+        cur_order = conn.execute('''INSERT INTO payment_orders(user_id,order_type,description,amount,currency,status)
+            VALUES(?,?,?,?,?,'processing')''',
+            (user['id'], 'topup', 'Тестовое пополнение карты', amount, currency))
+        order_id = cur_order.lastrowid
+        order_number = f'OP-ORD-{order_id:08d}'
+        conn.execute('UPDATE payment_orders SET public_id=? WHERE id=?', (order_number, order_id))
+        conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
+                     (order_id, user['id'], 'started', 'Пользователь отправил запрос на пополнение'))
+        conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
+                     (order_id, user['id'], 'processing', 'Пополнение обрабатывается в тестовом режиме'))
         conn.execute(f'UPDATE cards SET {column}={column}+? WHERE id=?', (amount, card_id))
         conn.execute(f'UPDATE users SET {column}={column}+? WHERE id=?', (amount, user['id']))
-        conn.execute('INSERT INTO transactions(user_id,kind,description,amount,currency,status,card_id) VALUES(?,?,?,?,?,?,?)',
-                     (user['id'], 'topup', 'Тестовое пополнение карты', amount, currency, 'Выполнено', card_id))
-    return jsonify({'ok': True, 'redirect': '/account'})
+        conn.execute('''INSERT INTO transactions(user_id,kind,description,amount,currency,status,card_id,payment_order_id)
+            VALUES(?,?,?,?,?,?,?,?)''',
+            (user['id'], 'topup', 'Тестовое пополнение карты', amount, currency, 'Выполнено', card_id, order_id))
+        conn.execute("UPDATE payment_orders SET status='completed',updated_at=CURRENT_TIMESTAMP,completed_at=CURRENT_TIMESTAMP WHERE id=?", (order_id,))
+        conn.execute('INSERT INTO payment_order_events(order_id,user_id,event_name,details) VALUES(?,?,?,?)',
+                     (order_id, user['id'], 'completed', 'Баланс обновлён в тестовом режиме'))
+    return jsonify({'ok': True, 'redirect': '/account', 'order_number': order_number})
 
 @app.post('/api/profile')
 def update_profile():
