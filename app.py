@@ -9,7 +9,6 @@ UPLOAD_DIR = BASE / 'static' / 'uploads' / 'avatars'
 SUPPORT_UPLOAD_DIR = BASE / 'data' / 'support_uploads'
 from database import db, init_db
 from admin_management import register_admin_routes
-from admin_management import register_admin_routes
 
 app = Flask(__name__, static_folder='static', template_folder='.')
 app.secret_key = os.environ.get('OPENPAY_SECRET_KEY', 'CHANGE-THIS-SECRET-BEFORE-DEPLOYMENT')
@@ -773,8 +772,6 @@ def static_pages(filename):
             or any(part.startswith('.') for part in relative.parts)):
         return ('Not found', 404)
     return send_from_directory(BASE, relative.as_posix())
-
-register_admin_routes(app, db, current_user, configured_admin_emails)
 
 register_admin_routes(app, db, current_user, configured_admin_emails)
 
