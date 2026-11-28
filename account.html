@@ -75,7 +75,17 @@ header .nav-links .foreign-nav-submenu a:focus-visible {
 </section>
 </div></div><p class="status-message" id="logoutStatus" role="status"></p></main>
 <script>
-const tabs=[...document.querySelectorAll('[data-tab]')];tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+t.dataset.tab));if(t.dataset.tab==='notifications')fetch('/api/notifications/read',{method:'POST',credentials:'same-origin'}).catch(()=>{})}));
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function activateAccountTab(name){
+  const target=tabs.find(t=>t.dataset.tab===name);
+  if(!target)return;
+  tabs.forEach(x=>x.classList.toggle('active',x===target));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+  if(name==='notifications')fetch('/api/notifications/read',{method:'POST',credentials:'same-origin'}).catch(()=>{});
+  if(name==='support')supportLoadTickets();
+}
+tabs.forEach(t=>t.addEventListener('click',()=>activateAccountTab(t.dataset.tab)));
+if(new URLSearchParams(location.search).get('tab')==='support')activateAccountTab('support');
 document.getElementById('logoutButton').addEventListener('click',async()=>{const b=document.getElementById('logoutButton');b.disabled=true;try{const r=await fetch('/api/logout',{method:'POST',credentials:'same-origin'});if(!r.ok)throw new Error();location.replace('/')}catch(e){document.getElementById('logoutStatus').textContent='Не удалось выйти. Попробуйте ещё раз.';b.disabled=false}});
 const topupForm=document.getElementById('topupForm');if(topupForm)topupForm.addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('topupStatus');s.textContent='';try{const r=await fetch('/api/topup',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({card_id:topupForm.card_id.value,amount:topupForm.amount.value,currency:topupForm.currency.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Ошибка пополнения');location.reload()}catch(err){s.textContent=err.message}});
 document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('profileStatus');s.textContent='';try{const r=await fetch('/api/profile',{method:'POST',body:new FormData(e.currentTarget),credentials:'same-origin'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить профиль');location.reload()}catch(err){s.textContent=err.message}});
@@ -95,7 +105,7 @@ async function supportLoadTickets(selectId=null){try{const data=await supportApi
 function supportClearThread(){activeSupportTicket=null;document.getElementById('supportThread').hidden=true;document.getElementById('supportPlaceholder').hidden=false}
 async function supportOpenTicket(id){try{const data=await supportApi('/api/support/tickets/'+id);activeSupportTicket=id;const t=data.ticket;document.getElementById('supportPlaceholder').hidden=true;document.getElementById('supportThread').hidden=false;document.getElementById('supportThreadSubject').textContent=t.subject;document.getElementById('supportThreadMeta').textContent=(t.public_id||('OP-'+t.id))+' · '+t.category+' · создано '+t.created_at;const badge=document.getElementById('supportThreadStatus');badge.textContent=t.status;badge.className='support-state '+supportStatusClass(t.status);const box=document.getElementById('supportMessages');box.innerHTML='';(data.messages||[]).forEach(m=>{const mine=Number(m.sender_user_id)===Number(SUPPORT_USER_ID);const wrap=supportNode('article','support-message'+(mine?' mine':''));wrap.append(supportNode('strong','',mine?'Вы':'Поддержка OpenPay'));wrap.append(supportNode('p','',m.body||''));if(m.attachment_path){const link=supportNode('a','support-attachment','Прикреплённый файл: '+(m.attachment_name||'открыть'));link.href=m.attachment_path;link.target='_blank';link.rel='noopener';wrap.append(link)}wrap.append(supportNode('time','',m.created_at));box.append(wrap)});box.scrollTop=box.scrollHeight;supportRenderListFromActive()}catch(error){document.getElementById('supportReplyError').textContent=error.message}}
 function supportRenderListFromActive(){const buttons=supportTicketList.querySelectorAll('.support-ticket');buttons.forEach(b=>b.classList.toggle('selected',Number(b.dataset.ticketId)===Number(activeSupportTicket)))}
-document.querySelector('[data-tab="support"]').addEventListener('click',()=>supportLoadTickets());
+
 document.getElementById('supportCreateOpen').addEventListener('click',()=>{document.getElementById('supportCreateError').textContent='';document.getElementById('supportCreateModal').hidden=false});
 document.getElementById('supportCreateCancel').addEventListener('click',()=>{document.getElementById('supportCreateModal').hidden=true});
 document.getElementById('supportCreateModal').addEventListener('click',e=>{if(e.target.id==='supportCreateModal')e.currentTarget.hidden=true});
