@@ -101,7 +101,7 @@ def has_admin_permission(user, permission):
         return True
     role_permissions = {
         'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations', 'orders'},
-        'support': {'dashboard', 'support', 'errors', 'orders'},
+        'support': {'support'},
         'analyst': {'dashboard', 'audit', 'errors', 'registrations'},
     }
     with db() as conn:
@@ -295,7 +295,8 @@ def admin_support_page():
         return redirect('/auth?next=%2Fadmin%2Fsupport')
     if not has_admin_permission(user, 'support'):
         return render_template('403.html'), 403
-    return render_template('admin_support.html', user=user)
+    is_root_admin = user.get('email', '').casefold() in configured_admin_emails()
+    return render_template('admin_support.html', user=user, is_root_admin=is_root_admin)
 
 
 @app.get('/api/support/tickets')
@@ -622,7 +623,7 @@ def account_page():
             created_at,updated_at,completed_at FROM payment_orders
             WHERE user_id=? ORDER BY id DESC LIMIT 50''', (user['id'],)).fetchall()]
         notifications = [dict(row) for row in conn.execute('SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 50', (user['id'],)).fetchall()]
-    return render_template('account.html', user=user, cards=cards, transactions=transactions, orders=orders, notifications=notifications, is_admin=is_admin_user(user))
+    return render_template('account.html', user=user, cards=cards, transactions=transactions, orders=orders, notifications=notifications, is_admin=is_admin_user(user), is_root_admin=user.get('email', '').casefold() in configured_admin_emails())
 
 @app.get('/card-order')
 def card_order_page():
