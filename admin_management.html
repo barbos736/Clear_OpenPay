@@ -14,7 +14,7 @@
 </head>
 <body>
 <main class="shell">
-<header class="top"><a class="brand" href="/">OpenPay <small>ADMIN</small></a><div class="top-right"><span class="who">{{ user.username }} · {{ user.email }}</span><a class="btn alt" href="/admin/users">Пользователи</a><a class="btn alt" href="/admin/support">Поддержка</a><a class="btn alt" href="/account">Личный кабинет</a><button class="btn" id="logout">Выйти</button></div></header>
+<header class="top"><a class="brand" href="/">OpenPay <small>ADMIN</small></a><div class="top-right"><span class="who">{{ user.username }} · {{ user.email }}</span>{% if 'users' in permissions %}<a class="btn alt" href="/admin/users">Пользователи</a>{% endif %}{% if 'support' in permissions %}<a class="btn alt" href="/admin/support">Поддержка</a>{% endif %}<a class="btn alt" href="/account">Личный кабинет</a><button class="btn" id="logout">Выйти</button></div></header>
 <section class="intro"><div><div class="eyebrow">Центр управления</div><h1>Административная панель</h1><p>Управление OpenPay, контроль действий и состояние системы</p></div><span class="role">{{ role_label }}</span></section>
 <section class="stats" id="overviewStats"><div class="stat"><span>Пользователи</span><strong id="ovUsers">—</strong></div><div class="stat"><span>Регистрации за неделю</span><strong id="ovWeek">—</strong></div><div class="stat"><span>Сегодня</span><strong id="ovToday">—</strong></div><div class="stat"><span>Сервисов в каталоге</span><strong id="ovCatalog">—</strong></div><div class="stat"><span>Ошибок за 24 часа</span><strong id="ovErrors">—</strong></div><div class="stat"><span>Действий за 24 часа</span><strong id="ovActions">—</strong></div></section>
 <div class="layout">
