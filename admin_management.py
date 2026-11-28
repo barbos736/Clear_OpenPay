@@ -154,7 +154,9 @@ def register_admin_routes(app, db, current_user, configured_admin_emails):
             rows = conn.execute('''SELECT * FROM admin_catalog_services
                 WHERE name LIKE ? OR category LIKE ? ORDER BY category,sort_order,name''',
                 (f'%{q}%', f'%{q}%')).fetchall()
-        return jsonify({'items': [dict(x) for x in rows], 'categories': [x['category'] for x in conn.execute('SELECT DISTINCT category FROM admin_catalog_services WHERE is_active=1 ORDER BY category').fetchall()], 'managed': True})
+            categories = [x['category'] for x in conn.execute(
+                'SELECT DISTINCT category FROM admin_catalog_services WHERE is_active=1 ORDER BY category').fetchall()]
+        return jsonify({'items': [dict(x) for x in rows], 'categories': categories, 'managed': True})
 
     @app.post('/api/admin/catalog')
     def admin_catalog_create():
