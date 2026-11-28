@@ -11,7 +11,7 @@
 </style>
 </head>
 <body><main class="page">
-<header class="top"><a class="brand" href="/">OpenPay <span style="font-size:11px;color:#8d97aa;letter-spacing:0">ADMIN</span></a><div class="actions"><a class="btn secondary" href="/admin">Панель управления</a>{% if 'support' in openpay_admin_permissions %}<a class="btn secondary" href="/admin/support">Центр поддержки</a>{% endif %}<a class="btn secondary" href="/account">Личный кабинет</a><button class="btn" id="logout">Выйти</button></div></header>
+<header class="top"><a class="brand" href="/">OpenPay <span style="font-size:11px;color:#8d97aa;letter-spacing:0">ADMIN</span></a><div class="actions"><span class="admin-user">{{ user.username }} · {{ user.email }}</span><a class="btn secondary" href="/admin">Назад в панель</a><button class="btn" id="logout">Выйти</button></div></header>
 <section class="heading"><div><div class="eyebrow">Администрирование</div><h1>Пользователи</h1><p>Статистика аккаунтов, финансовые показатели и полная история взаимодействий</p></div><div class="admin-user">{{ user.username }} · {{ user.email }}</div></section>
 <section class="stats">
 <div class="stat"><span>Всего пользователей</span><strong id="sUsers">—</strong><small>Зарегистрировано</small></div>
