@@ -15,11 +15,12 @@ PERMISSIONS = {
     'errors': 'Мониторинг ошибок',
     'registrations': 'Статистика регистрации',
     'roles': 'Управление ролями',
+    'orders': 'Заказы и платежи',
 }
 ROLE_PERMISSIONS = {
     'superadmin': set(PERMISSIONS),
-    'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations'},
-    'support': {'dashboard', 'support', 'errors'},
+    'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations', 'orders'},
+    'support': {'dashboard', 'support', 'errors', 'orders'},
     'analyst': {'dashboard', 'audit', 'errors', 'registrations'},
 }
 ROLE_LABELS = {
@@ -95,8 +96,72 @@ def register_admin_routes(app, db, current_user, configured_admin_emails):
                 (SELECT COUNT(*) FROM users WHERE date(created_at)=date('now')) AS users_today,
                 (SELECT COUNT(*) FROM admin_catalog_services) AS catalog_total,
                 (SELECT COUNT(*) FROM admin_error_log WHERE created_at>=datetime('now','-24 hours')) AS errors_day,
-                (SELECT COUNT(*) FROM admin_audit_log WHERE created_at>=datetime('now','-24 hours')) AS actions_day''').fetchone()
+                (SELECT COUNT(*) FROM admin_audit_log WHERE created_at>=datetime('now','-24 hours')) AS actions_day,
+                (SELECT COUNT(*) FROM payment_orders) AS orders_total,
+                (SELECT COUNT(*) FROM payment_orders WHERE status='pending') AS orders_pending,
+                (SELECT COUNT(*) FROM payment_orders WHERE status='completed') AS orders_completed''').fetchone()
         return jsonify(dict(stats))
+
+    @app.get('/api/admin/orders/funnel')
+    def admin_orders_funnel():
+        user, error = require('orders')
+        if error:
+            return error
+        with db() as conn:
+            totals = conn.execute('''SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending,
+                SUM(CASE WHEN status='processing' THEN 1 ELSE 0 END) AS processing,
+                SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS completed,
+                SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) AS failed,
+                SUM(CASE WHEN status='cancelled' THEN 1 ELSE 0 END) AS cancelled
+                FROM payment_orders''').fetchone()
+            stages = conn.execute('''SELECT
+                COUNT(DISTINCT CASE WHEN event_name='started' THEN order_id END) AS started,
+                COUNT(DISTINCT CASE WHEN event_name='processing' THEN order_id END) AS processing,
+                COUNT(DISTINCT CASE WHEN event_name='completed' THEN order_id END) AS completed,
+                COUNT(DISTINCT CASE WHEN event_name='failed' THEN order_id END) AS failed
+                FROM payment_order_events''').fetchone()
+            by_type = conn.execute('''SELECT order_type,COUNT(*) AS total,
+                SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS completed
+                FROM payment_orders GROUP BY order_type ORDER BY total DESC''').fetchall()
+        stage_data = dict(stages)
+        started = stage_data.get('started') or 0
+        for key in ('processing', 'completed', 'failed'):
+            stage_data[key + '_rate'] = round((stage_data.get(key) or 0) * 100 / started, 1) if started else 0
+        return jsonify({'totals': dict(totals), 'funnel': stage_data,
+                        'by_type': [dict(row) for row in by_type]})
+
+    @app.get('/api/admin/orders')
+    def admin_orders_list():
+        user, error = require('orders')
+        if error:
+            return error
+        q = (request.args.get('q') or '').strip()[:120]
+        status = (request.args.get('status') or '').strip()
+        where = ['1=1']
+        params = []
+        if status in ('pending', 'processing', 'completed', 'failed', 'cancelled'):
+            where.append('o.status=?')
+            params.append(status)
+        if q:
+            like = f'%{q}%'
+            where.append('(o.public_id LIKE ? OR u.email LIKE ? OR u.username LIKE ? OR o.description LIKE ?)')
+            params.extend([like, like, like, like])
+        clause = ' AND '.join(where)
+        with db() as conn:
+            orders = conn.execute(f'''SELECT o.*,u.email,u.username,
+                (SELECT COUNT(*) FROM transactions t WHERE t.payment_order_id=o.id) AS transactions_count
+                FROM payment_orders o JOIN users u ON u.id=o.user_id
+                WHERE {clause} ORDER BY o.id DESC LIMIT 100''', params).fetchall()
+            transactions = conn.execute('''SELECT t.id,t.user_id,t.kind,t.description,t.amount,t.currency,
+                t.status,t.created_at,t.payment_order_id,u.email,u.username,p.public_id AS order_number,
+                p.status AS payment_status
+                FROM transactions t JOIN users u ON u.id=t.user_id
+                LEFT JOIN payment_orders p ON p.id=t.payment_order_id
+                ORDER BY t.id DESC LIMIT 100''').fetchall()
+        return jsonify({'orders': [dict(row) for row in orders],
+                        'transactions': [dict(row) for row in transactions]})
 
     @app.get('/api/admin/audit')
     def admin_audit_list():
