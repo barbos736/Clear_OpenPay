@@ -128,7 +128,7 @@ def save_support_attachment(upload):
     SUPPORT_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     filename = f'{secrets.token_hex(16)}{extension}'
     upload.save(SUPPORT_UPLOAD_DIR / filename)
-    return f'/support/attachments/{filename}', original_name[:180'
+    return f'/support/attachments/{filename}', original_name[:180]
 
 
 def add_support_event(conn, ticket_id, actor_id, event_type, details=''):
