@@ -36,6 +36,8 @@ def main():
                     VALUES(?, 'support', 1)
                     ON CONFLICT(user_id) DO UPDATE SET role_name='support',is_active=1,updated_at=CURRENT_TIMESTAMP''',
                     (user_id,))
+            elif role == 'superadmin':
+                conn.execute('DELETE FROM admin_accounts WHERE user_id=?', (user_id,))
             elif role is None:
                 conn.execute('DELETE FROM admin_accounts WHERE user_id=?', (user_id,))
             print(f'{email}: {action}; роль: {role or "пользователь"}')
