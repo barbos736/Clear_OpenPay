@@ -624,9 +624,23 @@ def logout():
 @app.get('/<path:filename>')
 def static_pages(filename):
     target = (BASE / filename).resolve()
-    if BASE.resolve() not in target.parents or not target.is_file():
+    try:
+        relative = target.relative_to(BASE.resolve())
+    except ValueError:
         return ('Not found', 404)
-    return send_from_directory(BASE, filename)
+    public_extensions = {
+        '.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.avif',
+        '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf'
+    }
+    blocked_parts = {'.git', 'data', '__pycache__', 'venv', '.venv', 'node_modules'}
+    private_templates = {'account.html', 'auth.html', 'card_order.html', 'admin_support.html'}
+    if (not target.is_file()
+            or target.suffix.lower() not in public_extensions
+            or any(part in blocked_parts for part in relative.parts)
+            or (len(relative.parts) == 1 and relative.name in private_templates)
+            or any(part.startswith('.') for part in relative.parts)):
+        return ('Not found', 404)
+    return send_from_directory(BASE, str(relative))
 
 if __name__ == '__main__':
     init_db()
