@@ -18,6 +18,11 @@ TEST_USERS = (
 def main():
     init_db()
     with db() as conn:
+        # Старый тестовый адрес поддержки больше не должен иметь административную роль.
+        legacy_support = conn.execute('SELECT id FROM users WHERE email=?',
+                                      ('support.test@openpay.local',)).fetchone()
+        if legacy_support:
+            conn.execute('DELETE FROM admin_accounts WHERE user_id=?', (legacy_support['id'],))
         for email, username, role in TEST_USERS:
             existing = conn.execute('SELECT id FROM users WHERE email = ?', (email,)).fetchone()
             password_hash = generate_password_hash(TEST_PASSWORD)
