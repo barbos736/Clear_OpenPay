@@ -2738,7 +2738,7 @@ header .nav-links .foreign-nav-submenu a:focus-visible {
 <a href="/category-placeholder?name=Блог">Блог</a>
 </nav>
 <div class="header-actions">
-<button class="btn-outline">
+<button class="btn-outline" id="supportHeaderButton" type="button" aria-label="Открыть отдел поддержки">
 <img alt="Поддержка" class="btn-icon-img" src="assets/otdel_logo.png"/>
 <span>Отдел поддержки</span>
 </button>
@@ -3977,5 +3977,29 @@ const openpayDirectoryData = [{"name": "svc c apple", "cat": "mobile", "img": "s
   });
 </script>
 <script defer="" src="/static/js/auth.js"></script>
+<script>
+/* Переход из шапки в поддержку с учётом авторизации и роли */
+document.addEventListener('DOMContentLoaded', () => {
+  const supportButton = document.getElementById('supportHeaderButton');
+  if (!supportButton) return;
+  supportButton.addEventListener('click', async () => {
+    if (supportButton.disabled) return;
+    supportButton.disabled = true;
+    try {
+      const response = await fetch('/api/me', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Не удалось проверить авторизацию');
+      const data = await response.json();
+      if (!data.authenticated) {
+        window.location.href = '/auth?next=%2Faccount%3Ftab%3Dsupport';
+        return;
+      }
+      window.location.href = data.is_admin ? '/admin/support' : '/account?tab=support';
+    } catch (error) {
+      supportButton.disabled = false;
+      alert('Не удалось открыть отдел поддержки. Обновите страницу и попробуйте ещё раз.');
+    }
+  });
+});
+</script>
 </body>
 </html>
