@@ -500,7 +500,11 @@ def notifications_read():
 @app.get('/api/me')
 def me():
     user = current_user()
-    return jsonify({'authenticated': bool(user), 'user': user})
+    return jsonify({
+        'authenticated': bool(user),
+        'is_admin': is_admin_user(user),
+        'user': user
+    })
 
 @app.post('/api/register')
 def register():
