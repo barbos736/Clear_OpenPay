@@ -8,6 +8,7 @@ BASE = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE / 'static' / 'uploads' / 'avatars'
 SUPPORT_UPLOAD_DIR = BASE / 'data' / 'support_uploads'
 from database import db, init_db
+from admin_management import register_admin_routes
 
 app = Flask(__name__, static_folder='static', template_folder='.')
 app.secret_key = os.environ.get('OPENPAY_SECRET_KEY', 'CHANGE-THIS-SECRET-BEFORE-DEPLOYMENT')
@@ -64,7 +65,10 @@ def current_user():
     if not user_id:
         return None
     with db() as conn:
-        row = conn.execute('SELECT id,email,username,balance_usd,balance_eur,avatar_path FROM users WHERE id=?', (user_id,)).fetchone()
+        row = conn.execute('SELECT id,email,username,balance_usd,balance_eur,avatar_path,account_status FROM users WHERE id=?', (user_id,)).fetchone()
+        if row and row['account_status'] == 'blocked':
+            session.clear()
+            return None
         return dict(row) if row else None
 
 
@@ -77,7 +81,33 @@ def configured_admin_emails():
 
 
 def is_admin_user(user):
-    return bool(user and user.get('email', '').casefold() in configured_admin_emails())
+    if not user:
+        return False
+    if user.get('email', '').casefold() in configured_admin_emails():
+        return True
+    try:
+        with db() as conn:
+            row = conn.execute('SELECT 1 FROM admin_accounts WHERE user_id=? AND is_active=1',
+                               (user['id'],)).fetchone()
+            return bool(row)
+    except sqlite3.Error:
+        return False
+
+
+def has_admin_permission(user, permission):
+    if not is_admin_user(user):
+        return False
+    if user.get('email', '').casefold() in configured_admin_emails():
+        return True
+    role_permissions = {
+        'manager': {'dashboard', 'audit', 'users', 'catalog', 'fees', 'announcements', 'errors', 'registrations'},
+        'support': {'dashboard', 'users', 'support', 'errors'},
+        'analyst': {'dashboard', 'audit', 'errors', 'registrations'},
+    }
+    with db() as conn:
+        row = conn.execute('SELECT role_name FROM admin_accounts WHERE user_id=? AND is_active=1',
+                           (user['id'],)).fetchone()
+    return bool(row and permission in role_permissions.get(row['role_name'], set()))
 
 
 def save_support_attachment(upload):
@@ -698,9 +728,11 @@ def login():
     email = str(data.get('email', '')).strip().lower()
     password = str(data.get('password', ''))
     with db() as conn:
-        user = conn.execute('SELECT id,password_hash FROM users WHERE email=?', (email,)).fetchone()
+        user = conn.execute('SELECT id,password_hash,account_status FROM users WHERE email=?', (email,)).fetchone()
     if not user or not check_password_hash(user['password_hash'], password):
         return jsonify({'error': 'Неверная почта или пароль.'}), 401
+    if user['account_status'] == 'blocked':
+        return jsonify({'error': 'Аккаунт заблокирован. Обратитесь в службу поддержки OpenPay.'}), 403
     session.clear(); session['user_id'] = user['id']
     return jsonify({'ok': True, 'redirect': request.args.get('next') or '/'})
 
@@ -729,6 +761,8 @@ def static_pages(filename):
             or any(part.startswith('.') for part in relative.parts)):
         return ('Not found', 404)
     return send_from_directory(BASE, relative.as_posix())
+
+register_admin_routes(app, db, current_user, configured_admin_emails)
 
 if __name__ == '__main__':
     init_db()
