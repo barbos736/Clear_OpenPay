@@ -120,7 +120,8 @@ def register_admin_routes(app, db, current_user, configured_admin_emails):
                 COUNT(DISTINCT CASE WHEN event_name='started' THEN order_id END) AS started,
                 COUNT(DISTINCT CASE WHEN event_name='processing' THEN order_id END) AS processing,
                 COUNT(DISTINCT CASE WHEN event_name='completed' THEN order_id END) AS completed,
-                COUNT(DISTINCT CASE WHEN event_name='failed' THEN order_id END) AS failed
+                COUNT(DISTINCT CASE WHEN event_name='failed' THEN order_id END) AS failed,
+                COUNT(DISTINCT CASE WHEN event_name='cancelled' THEN order_id END) AS cancelled
                 FROM payment_order_events''').fetchone()
             by_type = conn.execute('''SELECT order_type,COUNT(*) AS total,
                 SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS completed
@@ -162,6 +163,37 @@ def register_admin_routes(app, db, current_user, configured_admin_emails):
                 ORDER BY t.id DESC LIMIT 100''').fetchall()
         return jsonify({'orders': [dict(row) for row in orders],
                         'transactions': [dict(row) for row in transactions]})
+
+    @app.patch('/api/admin/orders/<int:order_id>/status')
+    def admin_order_status_update(order_id):
+        user, error = require('orders')
+        if error:
+            return error
+        data = request.get_json(silent=True) or {}
+        new_status = str(data.get('status', '')).strip()
+        reason = str(data.get('reason', '')).strip()[:500]
+        if new_status not in ('processing', 'failed', 'cancelled'):
+            return jsonify({'error': 'Можно выбрать обработку, ошибку или отмену заказа.'}), 400
+        with db() as conn:
+            order = conn.execute('SELECT * FROM payment_orders WHERE id=?', (order_id,)).fetchone()
+            if not order:
+                return jsonify({'error': 'Заказ не найден.'}), 404
+            allowed_transitions = {
+                'pending': {'processing', 'failed', 'cancelled'},
+                'processing': {'failed', 'cancelled'},
+            }
+            if new_status not in allowed_transitions.get(order['status'], set()):
+                return jsonify({'error': 'Переход между выбранными статусами недоступен.'}), 409
+            conn.execute('''UPDATE payment_orders SET status=?,failure_reason=?,
+                updated_at=CURRENT_TIMESTAMP WHERE id=?''',
+                (new_status, reason if new_status == 'failed' else '', order_id))
+            conn.execute('''INSERT INTO payment_order_events(order_id,user_id,event_name,details)
+                VALUES(?,?,?,?)''',
+                (order_id, order['user_id'], new_status,
+                 reason or ('Статус изменён администратором: ' + new_status)))
+            audit(conn, user, 'order.status.' + new_status, 'payment_order', order_id,
+                  f"{order['public_id'] or order_id}; {reason}")
+        return jsonify({'ok': True, 'status': new_status})
 
     @app.get('/api/admin/audit')
     def admin_audit_list():
