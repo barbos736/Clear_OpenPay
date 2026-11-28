@@ -245,9 +245,10 @@ def admin_user_detail(user_id):
         cards = [dict(item) for item in conn.execute("""SELECT id,user_id,card_name,masked_number,status,
             balance_usd,balance_eur,created_at FROM cards WHERE user_id=? ORDER BY id DESC""",
             (user_id,)).fetchall()]
-        transactions = [dict(item) for item in conn.execute("""SELECT id,user_id,kind,description,amount,
-            currency,status,card_id,created_at FROM transactions WHERE user_id=? ORDER BY id DESC""",
-            (user_id,)).fetchall()]
+        transactions = [dict(item) for item in conn.execute("""SELECT t.id,t.user_id,t.kind,t.description,t.amount,
+            t.currency,t.status,t.card_id,t.created_at,p.public_id AS order_number,p.status AS payment_status
+            FROM transactions t LEFT JOIN payment_orders p ON p.id=t.payment_order_id
+            WHERE t.user_id=? ORDER BY t.id DESC""", (user_id,)).fetchall()]
         notifications = [dict(item) for item in conn.execute("""SELECT id,title,body,is_read,created_at
             FROM notifications WHERE user_id=? ORDER BY id DESC""", (user_id,)).fetchall()]
         tickets = [dict(item) for item in conn.execute("""SELECT id,public_id,subject,category,priority,status,
@@ -265,7 +266,7 @@ def admin_user_detail(user_id):
     history = []
     for item in transactions:
         history.append({'type': 'transaction', 'created_at': item['created_at'],
-                        'title': item['description'], 'details': f"{item['kind']} · {item['amount']} {item['currency']} · {item['status']}"})
+                        'title': item['description'], 'details': f"{item['kind']} · {item['amount']} {item['currency']} · {item.get('payment_status') or item['status']} · {item.get('order_number') or ''}"})
     for item in notifications:
         history.append({'type': 'notification', 'created_at': item['created_at'],
                         'title': item['title'], 'details': item['body']})
