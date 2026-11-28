@@ -30,6 +30,7 @@ def init_db():
         add_column(conn, 'cards', 'balance_usd', 'REAL NOT NULL DEFAULT 0')
         add_column(conn, 'cards', 'balance_eur', 'REAL NOT NULL DEFAULT 0')
         add_column(conn, 'transactions', 'card_id', 'INTEGER')
+        add_column(conn, 'transactions', 'payment_order_id', 'INTEGER')
         # Однократно переносим существующий статический каталог в управляемую таблицу.
         seeded = conn.execute("SELECT setting_value FROM admin_settings WHERE setting_key='catalog_seeded'").fetchone()
         if not seeded:
