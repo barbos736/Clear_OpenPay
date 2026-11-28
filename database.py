@@ -30,3 +30,6 @@ def init_db():
         add_column(conn, 'cards', 'balance_usd', 'REAL NOT NULL DEFAULT 0')
         add_column(conn, 'cards', 'balance_eur', 'REAL NOT NULL DEFAULT 0')
         add_column(conn, 'transactions', 'card_id', 'INTEGER')
+        add_column(conn, 'users', 'account_status', "TEXT NOT NULL DEFAULT 'active'")
+        add_column(conn, 'users', 'blocked_at', 'TEXT')
+        add_column(conn, 'users', 'blocked_reason', 'TEXT')
