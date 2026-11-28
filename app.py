@@ -17,6 +17,7 @@ app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax', M
 def inject_cookie_manager(response):
     content_type = response.headers.get('Content-Type', '')
     if response.status_code == 200 and 'text/html' in content_type:
+        response.direct_passthrough = False
         html = response.get_data(as_text=True)
         if '</head>' in html and '/static/js/cookie-consent.js' not in html:
             html = html.replace(
