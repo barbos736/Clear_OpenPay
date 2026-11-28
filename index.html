@@ -2437,10 +2437,10 @@
 }
 
         /* OpenPay visual refinements */
-        .btn-check-service { background:linear-gradient(110deg,rgba(109,40,217,.13),rgba(0,102,255,.13)); color:transparent; background-clip:padding-box; position:relative; isolation:isolate; }
-        .btn-check-service::before { content:attr(data-label); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:12px; background:linear-gradient(100deg,#6D28D9,#0066FF); -webkit-background-clip:text; background-clip:text; color:transparent; pointer-events:none; }
-        .btn-check-service { font-size:0; }
-        .btn-check-service svg { stroke:#4F46E5; }
+        .btn-check-service { background:linear-gradient(110deg,rgba(109,40,217,.13),rgba(0,102,255,.13)); color:#4F46E5; }
+        .btn-check-service-label { background:linear-gradient(100deg,#6D28D9,#0066FF); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+        .btn-check-service svg { flex:0 0 20px; stroke:#4F46E5; }
+        .openpay-directory { scroll-margin-top:24px; }
         .card-feature-item svg { stroke:#7C3AED !important; }
         .old-price, .old-price-inline { position:relative; display:inline-block; color:#9299a8 !important; text-decoration:none !important; }
         .old-price::after, .old-price-inline::after { content:""; position:absolute; left:-3%; top:50%; width:106%; height:2.5px; background:#ef4444; transform:rotate(-28deg); transform-origin:center; border-radius:2px; }
@@ -2823,8 +2823,8 @@ header .nav-links .foreign-nav-submenu a:focus-visible {
 </div>
 </div>
 <div class="check-service-wrapper">
-<a class="btn-check-service" data-label="Проверить сервис для оплаты" href="#openpay-services">
-                Проверить сервис для оплаты
+<a class="btn-check-service" href="#openpay-services">
+                <span class="btn-check-service-label">Проверить сервис для оплаты</span>
                 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
 <path d="M5 12h14"></path>
 <path d="m12 5 7 7-7 7"></path>
