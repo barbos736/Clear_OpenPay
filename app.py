@@ -44,10 +44,12 @@ def inject_cookie_manager(response):
         response.headers['Cache-Control'] = 'private, no-store, max-age=0'
         response.headers['Pragma'] = 'no-cache'
         response.headers['Expires'] = '0'
-    elif request.path.startswith('/static/') or Path(request.path).suffix.lower() in {
+    elif response.status_code in (200, 304) and (
+        request.path.startswith('/static/') or Path(request.path).suffix.lower() in {
         '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.avif',
         '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf'
-    }:
+        }
+    ):
         # Имена ресурсов пока не везде содержат хэш версии, поэтому не ставим годовой TTL.
         response.headers['Cache-Control'] = 'public, max-age=3600, stale-while-revalidate=86400'
     elif 'text/html' in response.headers.get('Content-Type', ''):
