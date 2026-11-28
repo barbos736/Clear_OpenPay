@@ -34,6 +34,26 @@ def inject_cookie_manager(response):
                 1
             )
         response.set_data(html)
+
+    # Персональные и API-ответы не должны попадать в общий или браузерный кэш.
+    private_paths = (
+        '/api/', '/account', '/admin', '/auth', '/card-order',
+        '/support/attachments/'
+    )
+    if request.path.startswith(private_paths):
+        response.headers['Cache-Control'] = 'private, no-store, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+    elif request.path.startswith('/static/') or Path(request.path).suffix.lower() in {
+        '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.avif',
+        '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf'
+    }:
+        # Имена ресурсов пока не везде содержат хэш версии, поэтому не ставим годовой TTL.
+        response.headers['Cache-Control'] = 'public, max-age=3600, stale-while-revalidate=86400'
+    elif 'text/html' in response.headers.get('Content-Type', ''):
+        # HTML хранится браузером, но перед повторным использованием проверяется на сервере.
+        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+
     return response
 
 
