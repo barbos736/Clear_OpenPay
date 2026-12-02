@@ -34,6 +34,13 @@ def inject_cookie_manager(response):
                 '</body>',
                 1
             )
+        if '</body>' in html and '/static/js/site-interactions.js' not in html:
+            html = html.replace(
+                '</body>',
+                '<script defer src="/static/js/site-interactions.js?v=1"></script>'
+                '</body>',
+                1
+            )
         response.set_data(html)
 
     # Персональные и API-ответы не должны попадать в общий или браузерный кэш.
