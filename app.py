@@ -24,6 +24,14 @@ def inject_cookie_manager(response):
             html = html.replace(
                 '</head>',
                 '<link rel="stylesheet" href="/static/css/cookie-consent.css?v=1">'
+                '<link rel="stylesheet" href="/static/css/site-interactions.css?v=1">'
+                '</head>',
+                1
+            )
+        elif '</head>' in html and '/static/css/site-interactions.css' not in html:
+            html = html.replace(
+                '</head>',
+                '<link rel="stylesheet" href="/static/css/site-interactions.css?v=1">'
                 '</head>',
                 1
             )
