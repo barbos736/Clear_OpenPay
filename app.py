@@ -23,29 +23,29 @@ def inject_cookie_manager(response):
         if '</head>' in html and '/static/js/cookie-consent.js' not in html:
             html = html.replace(
                 '</head>',
-                '<link rel="stylesheet" href="/static/css/cookie-consent.css?v=1">'
-                '<link rel="stylesheet" href="/static/css/site-interactions.css?v=1">'
+                '<link rel="stylesheet" href="/static/css/cookie-consent.css?v=2">'
+                '<link rel="stylesheet" href="/static/css/site-interactions.css?v=2">'
                 '</head>',
                 1
             )
         elif '</head>' in html and '/static/css/site-interactions.css' not in html:
             html = html.replace(
                 '</head>',
-                '<link rel="stylesheet" href="/static/css/site-interactions.css?v=1">'
+                '<link rel="stylesheet" href="/static/css/site-interactions.css?v=2">'
                 '</head>',
                 1
             )
         if '</body>' in html and '/static/js/cookie-consent.js' not in html:
             html = html.replace(
                 '</body>',
-                '<script defer src="/static/js/cookie-consent.js?v=1"></script>'
+                '<script defer src="/static/js/cookie-consent.js?v=2"></script>'
                 '</body>',
                 1
             )
         if '</body>' in html and '/static/js/site-interactions.js' not in html:
             html = html.replace(
                 '</body>',
-                '<script defer src="/static/js/site-interactions.js?v=1"></script>'
+                '<script defer src="/static/js/site-interactions.js?v=2"></script>'
                 '</body>',
                 1
             )
