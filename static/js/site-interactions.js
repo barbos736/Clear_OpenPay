@@ -27,7 +27,7 @@
 
     const targetOpen = !state.targetOpen;
     const visibleHeight = answer.getBoundingClientRect().height;
-    const visiblePadding = parseFloat(getComputedStyle(answer).paddingBottom) || 0;
+    const visiblePadding = item.open ? (parseFloat(getComputedStyle(answer).paddingBottom) || 0) : 0;
 
     if (state.animation) {
       state.animation.cancel();
