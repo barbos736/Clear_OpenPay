@@ -135,8 +135,19 @@
     });
   });
 
+  document.querySelectorAll('.op-foreign-dropdown').forEach(dropdown => {
+    const trigger = dropdown.querySelector('.op-foreign-trigger');
+    if (!trigger) return;
+    dropdown.addEventListener('pointerenter', () => trigger.setAttribute('aria-expanded', 'true'));
+    dropdown.addEventListener('pointerleave', () => trigger.setAttribute('aria-expanded', 'false'));
+    dropdown.addEventListener('focusin', () => trigger.setAttribute('aria-expanded', 'true'));
+    dropdown.addEventListener('focusout', event => {
+      if (!dropdown.contains(event.relatedTarget)) trigger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
   document.addEventListener('click', event => {
-    const trigger = event.target.closest('.foreign-nav-trigger');
+    const trigger = event.target.closest('.foreign-nav-trigger, .op-foreign-trigger');
     if (!trigger) return;
     event.preventDefault();
     event.stopPropagation();
