@@ -13,3 +13,19 @@ body.op-shell-ready{padding-top:104px}
 .openpay-footer-cta{position:relative!important;top:auto!important;left:auto!important;transform:none!important}
 @media(max-width:900px){.openpay-footer-visual{min-height:140px!important}}
 @media(max-width:560px){.openpay-footer-visual{min-height:110px!important}.openpay-footer-logo-text{margin-bottom:18px}}
+
+.op-foreign-dropdown{position:relative;display:flex;align-items:center}
+.op-foreign-trigger{display:inline-flex;align-items:center;gap:8px;padding:10px 0;color:#0a2540;font-size:13px;font-weight:600;white-space:nowrap;cursor:default;user-select:none}
+.op-foreign-trigger:hover,.op-foreign-dropdown:focus-within>.op-foreign-trigger{color:#6d28d9}
+.op-foreign-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.op-foreign-dropdown:hover .op-foreign-chevron,.op-foreign-dropdown:focus-within .op-foreign-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.op-foreign-menu{position:absolute;top:calc(100% + 10px);left:-14px;display:flex;flex-direction:column;min-width:270px;max-height:min(70vh,560px);overflow:auto;padding:9px;background:rgba(255,255,255,.98);border:1px solid rgba(10,37,64,.08);border-radius:16px;box-shadow:0 16px 38px rgba(10,37,64,.15);opacity:0;visibility:hidden;transform:translateY(7px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease;z-index:1100}
+.op-foreign-menu a{padding:9px 12px;border-radius:9px;color:#536174;font-size:12px;font-weight:600;text-decoration:none;white-space:normal}
+.op-foreign-menu a:hover,.op-foreign-menu a:focus-visible{color:#6d28d9;background:rgba(109,40,217,.07)}
+.op-foreign-dropdown:hover .op-foreign-menu,.op-foreign-dropdown:focus-within .op-foreign-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.op-nav>a{font-size:13px;font-weight:600;color:#0a2540;text-decoration:none!important;white-space:nowrap}
+.openpay-footer-company{color:rgba(255,255,255,.94);font-size:14px;line-height:1.5}
+.openpay-footer-company p{margin:0}
+.openpay-footer-visual{min-height:180px!important;padding-top:0!important;align-items:center!important}
+.openpay-footer-cta{position:relative!important;top:auto!important;left:auto!important;transform:none!important}
+@media(max-width:720px){.op-foreign-menu{left:0;min-width:250px}.op-foreign-trigger{font-size:12px}.op-nav>a{font-size:12px}}
