@@ -29,3 +29,5 @@ body.op-shell-ready{padding-top:104px}
 .openpay-footer-visual{min-height:180px!important;padding-top:0!important;align-items:center!important}
 .openpay-footer-cta{position:relative!important;top:auto!important;left:auto!important;transform:none!important}
 @media(max-width:720px){.op-foreign-menu{left:0;min-width:250px}.op-foreign-trigger{font-size:12px}.op-nav>a{font-size:12px}}
+
+.op-foreign-trigger:focus-visible{outline:2px solid rgba(109,40,217,.35);outline-offset:5px;border-radius:4px}
